@@ -150,6 +150,22 @@
       "group": "资质"
     },
     {
+      "id": "linqi-zizhi-fantui",
+      "title": "临期资质反推",
+      "path": "core/linqi-zizhi-fantui.md",
+      "listed": true,
+      "group": "资质",
+      "resources": [
+        "scripts/linqi_zizhi_fantui.py",
+        "scripts/csn2api_portal_query.py",
+        "scripts/resolve_csn2api.py",
+        "templates/航班明细查询（皇帝版）-模板.xlsx",
+        "templates/临期资质反推-临期资质表-模板.xlsx",
+        "templates/门户-人员资格资历录入模板.xlsx",
+        "requirements.txt"
+      ]
+    },
+    {
       "id": "fujiashi-liuzhuan-gengxin",
       "title": "副驾驶流转更新",
       "path": "core/fujiashi-liuzhuan-gengxin.md",
@@ -164,6 +180,8 @@
       "group": "副驾驶与进度",
       "resources": [
         "scripts/update_progress.py",
+        "scripts/csn2api_portal_query.py",
+        "scripts/resolve_csn2api.py",
         "templates/飞行经历查询（皇帝版）-模板.xlsx",
         "requirements.txt"
       ]

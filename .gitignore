@@ -5,6 +5,7 @@ Thumbs.db
 .cursor/
 # 当轮临时脚本、中间表、过程产物与任务草稿（不入库）
 _tmp*/
+_local/
 *_samples.json
 *-迎审*.md
 *-填单*.md
