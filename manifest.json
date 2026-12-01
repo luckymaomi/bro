@@ -170,6 +170,16 @@
       ]
     },
     {
+      "id": "jishu-dengji-biangeng-yuedu-tongji",
+      "title": "技术等级变更月度统计",
+      "path": "core/jishu-dengji-biangeng-yuedu-tongji.md",
+      "listed": true,
+      "group": "资质",
+      "resources": [
+        "scripts/jishu_dengji_biangeng_yuedu.py"
+      ]
+    },
+    {
       "id": "fujiashi-liuzhuan-gengxin",
       "title": "副驾驶流转更新",
       "path": "core/fujiashi-liuzhuan-gengxin.md",
