@@ -234,6 +234,16 @@
       "path": "core/xiujia-suoban-qingxi.md",
       "listed": true,
       "group": "配套事务"
+    },
+    {
+      "id": "niandu-jiankang-liaoyang-tongji",
+      "title": "年度健康疗养统计",
+      "path": "core/niandu-jiankang-liaoyang-tongji.md",
+      "listed": true,
+      "group": "配套事务",
+      "resources": [
+        "templates/年度健康疗养统计-模板.xlsx"
+      ]
     }
   ]
 }
