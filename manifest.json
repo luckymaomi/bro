@@ -226,7 +226,10 @@
       "title": "外籍带飞批复合并",
       "path": "core/waiji-daifei-pifu-hebing.md",
       "listed": true,
-      "group": "航季批复"
+      "group": "航季批复",
+      "resources": [
+        "templates/外籍带飞批复合并-模板.xlsx"
+      ]
     },
     {
       "id": "xiujia-suoban-qingxi",
