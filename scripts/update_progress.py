@@ -229,7 +229,11 @@ def patched_sheet(data, changes):
     """仅替换既有数值单元格；保留工作簿其他 XML、缓存、样式等内容。"""
     text = data.decode("utf-8")
     remaining = dict(changes)
-    pattern = re.compile(r'<c\b(?P<attrs>[^>]*\br="(?P<ref>[A-Z]+\d+)"[^>]*)(?:>(?P<body>.*?)</c>|\s*/>)', re.S)
+    # attrs 不得吞掉自闭合的 '/'，否则会把后面 H 列 shared 公式误判成 F/G 的 body
+    pattern = re.compile(
+        r'<c\b(?P<attrs>[^>/]*\br="(?P<ref>[A-Z]+\d+)"[^>/]*)(?:/>|>(?P<body>.*?)</c>)',
+        re.S,
+    )
 
     def replace(match):
         ref = match["ref"]
@@ -238,7 +242,7 @@ def patched_sheet(data, changes):
         if re.search(r"<f(?:\s|>)", match["body"] or ""):
             raise ValueError(f"不覆盖目标公式：{ref}")
         value = remaining.pop(ref)
-        attrs = re.sub(r'\s+t="[^"]*"', "", match["attrs"]).rstrip(" /\t\r\n")
+        attrs = re.sub(r'\s+t="[^"]*"', "", match["attrs"]).rstrip()
         return f'<c{attrs}><v>{value}</v></c>'
 
     text = pattern.sub(replace, text)
