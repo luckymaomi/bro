@@ -58,6 +58,13 @@
       "group": "通识与挖数"
     },
     {
+      "id": "feixing-renwu-daochu-fenxi",
+      "title": "飞行任务导出分析",
+      "path": "core/feixing-renwu-daochu-fenxi.md",
+      "listed": true,
+      "group": "通识与挖数"
+    },
+    {
       "id": "nanhuhang-renyuan-jiegou-baogao",
       "title": "南货航人员结构报告",
       "path": "core/nanhuhang-renyuan-jiegou-baogao.md",
