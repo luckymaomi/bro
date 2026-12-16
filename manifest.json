@@ -187,6 +187,16 @@
       ]
     },
     {
+      "id": "niandu-xinchou-jisuan",
+      "title": "年度薪酬计算",
+      "path": "core/niandu-xinchou-jisuan.md",
+      "listed": true,
+      "group": "资质",
+      "resources": [
+        "scripts/niandu_xinchou_jisuan.py"
+      ]
+    },
+    {
       "id": "fujiashi-liuzhuan-gengxin",
       "title": "副驾驶流转更新",
       "path": "core/fujiashi-liuzhuan-gengxin.md",
