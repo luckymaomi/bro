@@ -108,6 +108,28 @@ COARSE = {
 }
 
 
+def is_foreign_name(name) -> bool:
+    """外籍：姓名含拉丁字母（非纯中文名）。"""
+    if not name:
+        return False
+    s = str(name).strip()
+    return any(("A" <= c <= "Z") or ("a" <= c <= "z") for c in s)
+
+
+def exclude_reason(unit, name, row_blob: str = ""):
+    """返聘／借调／外籍／表上无需统计 → 不用统计。返回原因字符串或 None。"""
+    u = str(unit or "")
+    if "返聘" in u:
+        return "返聘"
+    if "借" in u:
+        return "借调"
+    if is_foreign_name(name):
+        return "外籍"
+    if "无需" in (row_blob or ""):
+        return "表标无需统计"
+    return None
+
+
 def detect_form_map(ws) -> dict:
     """Locate columns by header names; fall back to 2025.12–2026.11 layout."""
     header_row = 1
@@ -394,7 +416,7 @@ def main():
 
     results = {}
     missing_rows = []
-    skip_wuxu = 0
+    excluded_rows = []  # (row, eid, name, unit, reason)
     for r in range(header_row + 1, ws.max_row + 1):
         e = eid(ws.cell(r, cmap["eid"]).value)
         if not e:
@@ -402,6 +424,10 @@ def main():
         note = ws.cell(r, cmap["note"]).value if cmap.get("note") else None
         s1m_raw = ws.cell(r, cmap["s1m"]).value
         s1g = ws.cell(r, cmap["s1g"]).value
+        name = ws.cell(r, cmap["name"]).value
+        unit_cell = ws.cell(r, cmap["unit"]).value if cmap.get("unit") else None
+        z_unit = (zhuan.get(e) or {}).get("unit")
+        unit = unit_cell or z_unit
         row_blob = " ".join(
             str(x)
             for x in (
@@ -415,10 +441,10 @@ def main():
             )
             if x is not None
         )
-        if "无需" in row_blob:
-            skip_wuxu += 1
+        reason = exclude_reason(unit, name, row_blob)
+        if reason:
+            excluded_rows.append((r, e, name, unit, reason))
             continue
-        name = ws.cell(r, cmap["name"]).value
         # prefill snapshot
         pref = dict(
             A=num(ws.cell(r, cmap["A"]).value),
@@ -447,11 +473,17 @@ def main():
                     说明="实力表窄体空且理论开始前导出无非777段；改装保底／原最高相关暂不做",
                 )
             )
+    skip_wuxu = len(excluded_rows)
+    excl_c = Counter(x[4] for x in excluded_rows)
+    print(f"[bro] 不用统计分类: {dict(excl_c)}")
 
     # precheck samples
     samples = ["181503", "211410", "214908", "215073", "901756", "273299", "209178"]
     print(f"[bro] 年度薪酬计算 窗={window_start}..{window_end}")
-    print(f"[bro] 人数={len(results)} 无需跳过≈{skip_wuxu} 缺原机型={len(missing_rows)}")
+    print(
+        f"[bro] 计算人数={len(results)} 不用统计(返聘/借调/外籍/表标)={skip_wuxu} "
+        f"缺原机型={len(missing_rows)}"
+    )
     print("[bro] 关键样例 预填右 vs 重放右 (A/B/C/D/Z/机长/教员):")
     for e in samples:
         if e not in results:
@@ -486,12 +518,19 @@ def main():
         print("[bro] dry-run，不写文件")
         return
 
+    # 不用统计：落「无需统计」
+    for r, e, name, unit, reason in excluded_rows:
+        ws.cell(r, cmap["s1m"]).value = "无需统计"
+        ws.cell(r, cmap["s1g"]).value = None
+        for colk in ("s2m", "s2g", "s3m", "s3g", "A", "B", "C", "D", "Z", "机长", "教员", "total"):
+            if cmap.get(colk):
+                ws.cell(r, cmap[colk]).value = None
+
     # write values into a copy workbook
     for e, c in results.items():
         r = c["row"]
         if c["missing"]:
-            # leave protect-dependent people unchanged? Skill: 暂不做 — do not overwrite their left/right
-            # Still fill if purely system and no protect needed? Safer: skip write for missing
+            # Skill: 暂不做 — do not overwrite their left/right
             continue
         left = c["left"]
         ws.cell(r, cmap["s1m"]).value = left[0][0] or None
@@ -520,6 +559,13 @@ def main():
     for row in sorted(missing_rows, key=lambda x: (x["转机型理论开始日期"] or date(2099, 1, 1), x["工号"])):
         ws_m.append([row.get(k) for k in mcols])
 
+    if "不用统计" in wb.sheetnames:
+        del wb["不用统计"]
+    ws_e = wb.create_sheet("不用统计")
+    ws_e.append(["工号", "姓名", "原单位", "原因"])
+    for r, e, name, unit, reason in excluded_rows:
+        ws_e.append([e, name, unit, reason])
+
     if "对账摘要" in wb.sheetnames:
         del wb["对账摘要"]
     ws_s = wb.create_sheet("对账摘要")
@@ -527,7 +573,7 @@ def main():
     ws_s.append(["统计窗起", str(window_start)])
     ws_s.append(["统计窗止", str(window_end)])
     ws_s.append(["计算人数", len(results)])
-    ws_s.append(["无需统计跳过", skip_wuxu])
+    ws_s.append(["不用统计(返聘/借调/外籍/表标)", skip_wuxu])
     ws_s.append(["缺原机型暂不做", len(missing_rows)])
     ws_s.append(["预填右侧非空", len(filled_right)])
     ws_s.append(["预填右侧完全一致", match_right])
