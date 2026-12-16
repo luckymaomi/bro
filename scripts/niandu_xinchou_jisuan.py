@@ -583,12 +583,9 @@ def main():
         if cmap.get("total"):
             ws.cell(r, cmap["total"]).value = total or None
 
-    # write：缺原机型未满12 → 不覆盖预填（避免只写出后几个月把整年盖空）；其余按规则写
+    # 从零出表：凡进入计算的一律按规则覆写（含缺原机型的空／不满）；预填只对账不留底
     for e, c in results.items():
-        r = c["row"]
-        if c["missing"] and c.get("filled", 0) < 12:
-            continue
-        write_row(r, c)
+        write_row(c["row"], c)
 
     # add sheets
     if "缺原机型暂不做" in wb.sheetnames:
@@ -651,7 +648,7 @@ def main():
     ws_s.append(["预填右侧完全一致", match_right])
     ws_s.append(["保护期末日", "对日满一年/两年（开始日+N年的前一天）"])
     ws_s.append(["延后", "人力月第X月=上月末系统档"])
-    ws_s.append(["满12口径", "777档＋保护地板＋非777当月档补空；对齐去年习惯"])
+    ws_s.append(["满12口径", "从零出表；有地板则777+保护+非777补满；缺原机型不凑预填"])
     ws_s.append(["Skill", "年度薪酬计算"])
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
