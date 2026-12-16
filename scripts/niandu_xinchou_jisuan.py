@@ -265,7 +265,30 @@ def active(segs, day):
     return sorted(act, key=lambda s: s["start"])[-1] if act else None
 
 
+def code_to_bucket(code):
+    """系统技术等级代码 → 聘职细桶（无保护叠加）。"""
+    if not code:
+        return None
+    c = str(code).upper()
+    if c in ("FOA1", "FOA2", "S/T", "ST"):
+        return "A"
+    if c == "FOB":
+        return "B"
+    if c == "FOC":
+        return "C"
+    if c in ("FOD", "FOD1", "FOD2", "FOE"):
+        return "D"
+    if c in ("CAPT", "CAPE", "CAPF"):
+        return "教员"
+    if c == "CAPZ":
+        return "D"
+    if c.startswith("CAP") or c == "RCAP":
+        return "机长"
+    return None
+
+
 def month_bucket(code, protect, floor):
+    """777 码＋保护叠加。保护期内空档／学员／CAPZ／低于地板 → 抬到地板。"""
     if protect and floor in ("教员", "机长"):
         if code is None or code in ("S/T", "ST", "CAPZ") or (code or "").startswith("FO"):
             return floor
@@ -273,28 +296,38 @@ def month_bucket(code, protect, floor):
             return "教员"
         if code and code.startswith("CAP") and code != "CAPZ":
             return "机长"
-    if not code:
-        return None
-    if code in ("FOA1", "FOA2", "S/T", "ST"):
-        b = "A"
-    elif code == "FOB":
-        b = "B"
-    elif code == "FOC":
-        b = "C"
-    elif code in ("FOD", "FOD1", "FOD2", "FOE"):
-        b = "D"
-    elif code in ("CAPT", "CAPE", "CAPF"):
-        b = "教员"
-    elif code == "CAPZ":
-        b = "D"
-    elif code.startswith("CAP") or code == "RCAP":
-        b = "机长"
-    else:
-        b = None
+    # 副驾改装：保护期内无777档／学员 → 直接地板（修刘丹类全空）
+    if protect and floor in ("A", "B", "C", "D"):
+        if code is None or code in ("S/T", "ST"):
+            return floor
+    b = code_to_bucket(code)
     if protect and floor in ("A", "B", "C", "D") and b in ("A", "B", "C", "D"):
         if FO_ORDER.get(b, 0) < FO_ORDER.get(floor, 0):
             b = floor
     return b
+
+
+def fill_month_bucket(e, day, t0, pe, floor, missing, g777, gnon):
+    """单月聘职桶：777（含保护）→ 非777当月档 → 改装前／保护内地板兜底。
+
+    目标：非「缺原机型且两边都无档」时尽量每人窗内满12（对齐去年习惯）。
+    """
+    seg777 = active(g777.get(e, []), day)
+    code = seg777["code"] if seg777 else None
+    protect = bool(t0 and pe and floor and not missing and t0 <= day <= pe)
+    b = month_bucket(code, protect, None if missing else floor)
+    if b:
+        return b
+    # 无777有效档：用当月末仍有效的非777段（年中进改装前补满）
+    seg_n = active(gnon.get(e, []), day)
+    if seg_n:
+        b = code_to_bucket(seg_n["code"])
+        if b:
+            return b
+    # 改装已定地板：理论开始前空档、或保护期内仍空 → 按地板（须有原机型）
+    if floor and not missing and t0 and (day < t0 or protect):
+        return floor
+    return None
 
 
 def compress_left(months_buckets):
@@ -350,12 +383,9 @@ def compute_person(e, zhuan, g777, gnon, window_start: date):
         ym = add_months(window_start, i)
         prev = add_months(ym, -1)
         day = last_day(prev.year, prev.month)
-        seg = active(g777.get(e, []), day)
-        code = seg["code"] if seg else None
-        protect = bool(t0 and pe and floor and not missing and t0 <= day <= pe)
-        # missing floor: still map by system code only (no protect overlay)
-        b = month_bucket(code, protect, None if missing else floor)
+        b = fill_month_bucket(e, day, t0, pe, floor, missing, g777, gnon)
         buckets.append(b)
+    filled = sum(1 for b in buckets if b)
     cnt = Counter(b for b in buckets if b)
     left = compress_left(buckets)
     return dict(
@@ -367,6 +397,8 @@ def compute_person(e, zhuan, g777, gnon, window_start: date):
         floor_detail=floor_detail,
         missing=missing,
         buckets=buckets,
+        filled=filled,
+        short=filled < 12,
         cnt=cnt,
         left=left,
         A=cnt["A"],
@@ -470,9 +502,12 @@ def main():
                     原单位=z.get("unit"),
                     当前技术等级=z.get("tech"),
                     窄体机技术等级=z.get("narrow_raw"),
-                    说明="实力表窄体空且理论开始前导出无非777段；改装保底／原最高相关暂不做",
+                    已填月数=comp.get("filled", 0),
+                    说明="实力表窄体空且理论开始前导出无非777最高档；保护保底暂不做；有非777当月档仍可补月",
                 )
             )
+        if comp.get("short"):
+            comp["_short_name"] = name
     skip_wuxu = len(excluded_rows)
     excl_c = Counter(x[4] for x in excluded_rows)
     print(f"[bro] 不用统计分类: {dict(excl_c)}")
@@ -512,7 +547,10 @@ def main():
         )
         == (c["A"], c["B"], c["C"], c["D"], c["Z"], c["机长"], c["教员"])
     )
+    short_n = sum(1 for c in results.values() if c.get("short"))
+    full12 = sum(1 for c in results.values() if not c.get("short"))
     print(f"[bro] 预填右侧非空且完全一致 {match_right}/{len(filled_right)}")
+    print(f"[bro] 窗内满12月 {full12}/{len(results)} 不满12 {short_n}")
 
     if args.dry_run:
         print("[bro] dry-run，不写文件")
@@ -526,12 +564,7 @@ def main():
             if cmap.get(colk):
                 ws.cell(r, cmap[colk]).value = None
 
-    # write values into a copy workbook
-    for e, c in results.items():
-        r = c["row"]
-        if c["missing"]:
-            # Skill: 暂不做 — do not overwrite their left/right
-            continue
+    def write_row(r, c):
         left = c["left"]
         ws.cell(r, cmap["s1m"]).value = left[0][0] or None
         ws.cell(r, cmap["s1g"]).value = left[0][1]
@@ -550,11 +583,27 @@ def main():
         if cmap.get("total"):
             ws.cell(r, cmap["total"]).value = total or None
 
+    # write：缺原机型未满12 → 不覆盖预填（避免只写出后几个月把整年盖空）；其余按规则写
+    for e, c in results.items():
+        r = c["row"]
+        if c["missing"] and c.get("filled", 0) < 12:
+            continue
+        write_row(r, c)
+
     # add sheets
     if "缺原机型暂不做" in wb.sheetnames:
         del wb["缺原机型暂不做"]
     ws_m = wb.create_sheet("缺原机型暂不做")
-    mcols = ["工号", "姓名", "转机型理论开始日期", "原单位", "当前技术等级", "窄体机技术等级", "说明"]
+    mcols = [
+        "工号",
+        "姓名",
+        "转机型理论开始日期",
+        "原单位",
+        "当前技术等级",
+        "窄体机技术等级",
+        "已填月数",
+        "说明",
+    ]
     ws_m.append(mcols)
     for row in sorted(missing_rows, key=lambda x: (x["转机型理论开始日期"] or date(2099, 1, 1), x["工号"])):
         ws_m.append([row.get(k) for k in mcols])
@@ -566,6 +615,27 @@ def main():
     for r, e, name, unit, reason in excluded_rows:
         ws_e.append([e, name, unit, reason])
 
+    if "不满12个月" in wb.sheetnames:
+        del wb["不满12个月"]
+    ws_short = wb.create_sheet("不满12个月")
+    ws_short.append(["工号", "姓名", "已填月数", "地板", "地板来源", "理论开始", "保护截止", "缺原机型", "月桶"])
+    for e, c in sorted(results.items(), key=lambda kv: (kv[1].get("filled", 0), kv[0])):
+        if not c.get("short"):
+            continue
+        ws_short.append(
+            [
+                e,
+                c.get("_short_name") or c.get("name"),
+                c.get("filled"),
+                c.get("floor"),
+                c.get("floor_src"),
+                c.get("t0"),
+                c.get("pe"),
+                "是" if c.get("missing") else "否",
+                str(c.get("buckets")),
+            ]
+        )
+
     if "对账摘要" in wb.sheetnames:
         del wb["对账摘要"]
     ws_s = wb.create_sheet("对账摘要")
@@ -574,11 +644,14 @@ def main():
     ws_s.append(["统计窗止", str(window_end)])
     ws_s.append(["计算人数", len(results)])
     ws_s.append(["不用统计(返聘/借调/外籍/表标)", skip_wuxu])
-    ws_s.append(["缺原机型暂不做", len(missing_rows)])
+    ws_s.append(["缺原机型(保护保底暂缺)", len(missing_rows)])
+    ws_s.append(["窗内满12月", full12])
+    ws_s.append(["不满12月", short_n])
     ws_s.append(["预填右侧非空", len(filled_right)])
     ws_s.append(["预填右侧完全一致", match_right])
     ws_s.append(["保护期末日", "对日满一年/两年（开始日+N年的前一天）"])
     ws_s.append(["延后", "人力月第X月=上月末系统档"])
+    ws_s.append(["满12口径", "777档＋保护地板＋非777当月档补空；对齐去年习惯"])
     ws_s.append(["Skill", "年度薪酬计算"])
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
