@@ -4,28 +4,8 @@
   "remoteSkillBase": "https://raw.githubusercontent.com/luckymaomi/bro/master/",
   "history": [
     {
-      "title": "飞行部数据挖掘_清洗与分析",
-      "path": "history/飞行部数据挖掘_清洗与分析.md"
-    },
-    {
-      "title": "培训工作画像_从接手到工具",
-      "path": "history/培训工作画像_从接手到工具.md"
-    },
-    {
-      "title": "安保与TSA排课口径-确认",
-      "path": "history/安保与TSA排课口径-确认.md"
-    },
-    {
-      "title": "范式转移_迎审检查单手册比对",
-      "path": "history/范式转移_迎审检查单手册比对.md"
-    },
-    {
-      "title": "范式转移_飞行经历从门户手点到HTTP批跑",
-      "path": "history/范式转移_飞行经历从门户手点到HTTP批跑.md"
-    },
-    {
-      "title": "范式转移_从工具箱到岗位分身_三条月底闭环",
-      "path": "history/范式转移_从工具箱到岗位分身_三条月底闭环.md"
+      "title": "仓史时间线",
+      "path": "HISTORY.md"
     }
   ],
   "files": [
@@ -44,18 +24,29 @@
       "group": "身份"
     },
     {
+      "id": "shuju-fenxi-dashi",
+      "title": "数据分析大师",
+      "path": "core/shuju-fenxi-dashi.md",
+      "listed": true,
+      "group": "通识与挖数"
+    },
+    {
+      "id": "peixun-dashi",
+      "title": "培训大师",
+      "path": "core/peixun-dashi.md",
+      "listed": true,
+      "group": "培训",
+      "resources": [
+        "HISTORY.md",
+        "core/feixingbu-renyuan-tiantibang.md"
+      ]
+    },
+    {
       "id": "feixingbu-renyuan-tiantibang",
       "title": "飞行部人员天梯榜",
       "path": "core/feixingbu-renyuan-tiantibang.md",
       "listed": true,
       "group": "人员画像"
-    },
-    {
-      "id": "nanhuhang-feixingbu-qian-guize",
-      "title": "南货航飞行部潜规则",
-      "path": "core/nanhuhang-feixingbu-qian-guize.md",
-      "listed": true,
-      "group": "通识与挖数"
     },
     {
       "id": "feixing-renwu-daochu-fenxi",
@@ -85,31 +76,6 @@
       ]
     },
     {
-      "id": "peixun-guize-sucha",
-      "title": "飞行部培训规则速查",
-      "path": "core/peixun-guize-sucha.md",
-      "listed": true,
-      "group": "培训"
-    },
-    {
-      "id": "peixun-qian-guize",
-      "title": "培训潜规则",
-      "path": "core/peixun-qian-guize.md",
-      "listed": true,
-      "group": "培训",
-      "resources": [
-        "history/安保与TSA排课口径-确认.md",
-        "core/feixingbu-renyuan-tiantibang.md"
-      ]
-    },
-    {
-      "id": "peixun-wancheng-cutongji",
-      "title": "培训完成粗统计",
-      "path": "core/peixun-wancheng-cutongji.md",
-      "listed": true,
-      "group": "培训"
-    },
-    {
       "id": "weixianpin-peixun-jieguo-luru",
       "title": "危险品培训结果录入",
       "path": "core/weixianpin-peixun-jieguo-luru.md",
@@ -122,16 +88,9 @@
       ]
     },
     {
-      "id": "zizhi-daima",
-      "title": "资质代码",
-      "path": "core/zizhi-daima.md",
-      "listed": true,
-      "group": "资质"
-    },
-    {
-      "id": "teshu-jichang-zige-daima",
-      "title": "特殊机场资格代码",
-      "path": "core/teshu-jichang-zige-daima.md",
+      "id": "zizhi-yu-jichang-daima",
+      "title": "资质与机场代码",
+      "path": "core/zizhi-yu-jichang-daima.md",
       "listed": true,
       "group": "资质"
     },
@@ -149,8 +108,7 @@
         "templates/门户-人员机型资格录入模板.xlsx",
         "templates/门户-人员资格资历录入模板.xlsx",
         "assets/机组门户录入/原件/",
-        "core/zizhi-daima.md",
-        "core/teshu-jichang-zige-daima.md"
+        "core/zizhi-yu-jichang-daima.md"
       ]
     },
     {
@@ -225,16 +183,9 @@
       "group": "迎审"
     },
     {
-      "id": "yuedu-feixing-jishu-guanli-shouce",
-      "title": "飞行技术管理手册阅读",
-      "path": "core/yuedu-feixing-jishu-guanli-shouce.md",
-      "listed": true,
-      "group": "规章阅读"
-    },
-    {
-      "id": "yuedu-feixing-renyuan-xunlian-dagang",
-      "title": "飞行人员训练大纲阅读",
-      "path": "core/yuedu-feixing-renyuan-xunlian-dagang.md",
+      "id": "guizhang-yuedu",
+      "title": "规章阅读",
+      "path": "core/guizhang-yuedu.md",
       "listed": true,
       "group": "规章阅读"
     },

@@ -30,7 +30,7 @@ DEFAULT_AIRPORTS = {
     "东南亚": ["HAN"],
 }
 
-# 人员资格资历：单飞 R*／报务(英语通信) E* —— 对齐 core/zizhi-daima.md 四区
+# 人员资格资历：单飞 R*／报务(英语通信) E* —— 对齐 core/zizhi-yu-jichang-daima.md 四区
 REGION_QUAL_CODES = {
     "单飞": {"北美": "RAMA", "欧洲": "REUO", "西亚": "RWAS", "东南亚": "RSEA"},
     "报务": {"北美": "EAMA", "欧洲": "EEUO", "西亚": "EWAS", "东南亚": "ESEA"},

@@ -1,4 +1,4 @@
-/** 启动口令与 Markdown 交付：单篇原文；合集／历史打包带用法与目录壳。 */
+/** 启动口令与 Markdown 交付：单篇原文；合集带用法与目录壳；仓史直接下 HISTORY.md。 */
 import { businessCatalog, packOrderedFiles, resourcePaths } from "./catalog.mjs";
 
 /** 顶栏短口令：克隆仓库并加载；仓名／自称跟 manifest.packPrefix 与 name。 */
@@ -66,35 +66,16 @@ export function buildPackMarkdown(manifest, loadRaw, stamp) {
   return buildMarkdown(manifest, packOrderedFiles(manifest), loadRaw, stamp, `${manifest.name}合集`);
 }
 
-/** 历史过程稿打包：manifest.history 列出的 Markdown 合并为一个文件。 */
+/** 仓史下载：manifest.history 指向根目录 HISTORY.md（时间序单文件），直接下原文。 */
 export async function buildHistoryMarkdown(manifest, loadRaw, stamp) {
   const entries = Array.isArray(manifest.history) ? manifest.history : [];
   if (!entries.length) {
-    throw new Error("清单未配置 history，无法打包历史。");
+    throw new Error("清单未配置 history，无法下载仓史。");
   }
-  const parts = [
-    `# ${manifest.name || "小弟"} · 历史打包`,
-    "",
-    `生成日期：${stamp}`,
-    "",
-    "## 怎么用",
-    "",
-    "1. 本文件是 history/ 过程底稿合集，**不是**现行技能正文。",
-    "2. 现行口径以仓库 core/ 各技能与 AGENTS 为准；冲突时听技能页。",
-    "3. 技术实力相关精华见「飞行部数据挖掘_清洗与分析」；挖数动手见「南货航飞行部潜规则」。",
-    "",
-    "## 本文件收录",
-    "",
-    ...entries.map((entry, index) => {
-      const title = entry.title || entry.path;
-      return `${index + 1}. ${title} —— ${entry.path}`;
-    }),
-    "",
-  ];
-  for (const entry of entries) {
-    const title = entry.title || entry.path;
-    const section = `===== ${title}（${entry.path}） =====`;
-    parts.push(section, "", String(await loadRaw(entry.path)).trimEnd(), "");
+  const path = entries[0]?.path;
+  if (typeof path !== "string" || !path.trim()) {
+    throw new Error("清单 history 缺少有效 path。");
   }
-  return parts.join("\n").trimEnd() + "\n";
+  void stamp;
+  return String(await loadRaw(path.trim())).trimEnd() + "\n";
 }
