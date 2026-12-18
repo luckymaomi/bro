@@ -31,6 +31,13 @@
       "group": "通识与挖数"
     },
     {
+      "id": "nanhang-wangye-dashi",
+      "title": "南航网页大师",
+      "path": "core/nanhang-wangye-dashi.md",
+      "listed": true,
+      "group": "系统与查询"
+    },
+    {
       "id": "peixun-dashi",
       "title": "培训大师",
       "path": "core/peixun-dashi.md",
