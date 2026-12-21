@@ -7,7 +7,8 @@
     --form "C:/Users/.../空勤人员飞行时间及技术聘职统计（202512-202611）.xlsx" ^
     --grade "C:/Users/.../技术等级.xlsx" ^
     --shili "C:/Users/.../南货航飞行实力表20261211.xlsx" ^
-    --out "空勤技术聘职拟填_202512至202611.xlsx"
+    --out "空勤技术聘职拟填_202512至202611.xlsx" ^
+    --floor-override "C:/Users/.../待确认原机型技术等级_空月名单_....xlsx"
 """
 from __future__ import annotations
 
@@ -83,6 +84,9 @@ def parse_floor_text(text):
     if s in ("不可追溯", "不具备", "无"):
         return None
     if "教员" in s:
+        return "教员"
+    # E／F 类机长按教员（与 CAPE／CAPF 一致）
+    if re.search(r"[EF]类机长", s, re.I) or re.search(r"CAP[EF]\b", s, re.I):
         return "教员"
     if "机长" in s:
         return "机长"
@@ -358,7 +362,41 @@ def compress_left(months_buckets):
     return coarse
 
 
-def resolve_floor(zhuan_row, gnon, e):
+def load_floor_overrides(path: Path | None) -> dict[str, str]:
+    """主人确认的原机型最高档：工号 → 原文（如 A320+A2类副驾驶）。"""
+    if not path:
+        return {}
+    wb = load_workbook(path, data_only=True)
+    ws = wb[wb.sheetnames[0]]
+    headers = [str(c.value).strip() if c.value is not None else "" for c in next(ws.iter_rows(min_row=1, max_row=1))]
+    col_eid = col_raw = None
+    for i, h in enumerate(headers):
+        if h in ("员工号", "工号"):
+            col_eid = i
+        if "原窄体" in h or "窄体机" in h or "原机型" in h or h in ("原窄体机最高技术等级",):
+            col_raw = i
+    if col_eid is None or col_raw is None:
+        # 兜底：待确认名单固定列 B=工号、E=等级
+        col_eid, col_raw = 1, 4
+    out: dict[str, str] = {}
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if not row:
+            continue
+        e = eid(row[col_eid] if col_eid < len(row) else None)
+        raw = row[col_raw] if col_raw < len(row) else None
+        if not e or raw is None or str(raw).strip() == "":
+            continue
+        out[e] = str(raw).strip()
+    wb.close()
+    return out
+
+
+def resolve_floor(zhuan_row, gnon, e, overrides: dict | None = None):
+    if overrides and e in overrides:
+        raw = overrides[e]
+        f = parse_floor_text(raw)
+        if f:
+            return f, "主人确认", raw, False
     if not zhuan_row:
         return None, "无划转", None, False
     t0 = zhuan_row.get("t0")
@@ -372,9 +410,9 @@ def resolve_floor(zhuan_row, gnon, e):
     return None, "非改装无理论开始", None, False
 
 
-def compute_person(e, zhuan, g777, gnon, window_start: date):
+def compute_person(e, zhuan, g777, gnon, window_start: date, overrides: dict | None = None):
     z = zhuan.get(e)
-    floor, floor_src, floor_detail, missing = resolve_floor(z, gnon, e)
+    floor, floor_src, floor_detail, missing = resolve_floor(z, gnon, e, overrides)
     t0 = z.get("t0") if z else None
     years = 2 if floor in ("A", "B", "C", "D") else (1 if floor in ("教员", "机长") else None)
     pe = protect_end_ann(t0, years) if t0 and years else None
@@ -428,6 +466,11 @@ def main():
     ap.add_argument("--grade", required=True, help="技术等级导出 xlsx")
     ap.add_argument("--shili", required=True, help="飞行实力表 xlsx（执照划转）")
     ap.add_argument("--out", required=True, help="拟填输出 xlsx")
+    ap.add_argument(
+        "--floor-override",
+        default=None,
+        help="主人确认原机型最高档 xlsx（待确认名单填齐后传入）",
+    )
     ap.add_argument("--dry-run", action="store_true", help="只打印预检，不写文件")
     args = ap.parse_args()
 
@@ -437,6 +480,9 @@ def main():
     grade_path = Path(args.grade)
     shili_path = Path(args.shili)
     out_path = Path(args.out)
+    overrides = load_floor_overrides(Path(args.floor_override) if args.floor_override else None)
+    if overrides:
+        print(f"[bro] 主人确认原机型覆盖 {len(overrides)} 人")
 
     zhuan = load_zhuan(shili_path)
     g777, gnon = load_grades(grade_path)
@@ -487,7 +533,7 @@ def main():
             机长=num(ws.cell(r, cmap["机长"]).value),
             教员=num(ws.cell(r, cmap["教员"]).value),
         )
-        comp = compute_person(e, zhuan, g777, gnon, window_start)
+        comp = compute_person(e, zhuan, g777, gnon, window_start, overrides)
         comp["name"] = name
         comp["row"] = r
         comp["pref"] = pref
@@ -649,6 +695,7 @@ def main():
     ws_s.append(["保护期末日", "对日满一年/两年（开始日+N年的前一天）"])
     ws_s.append(["延后", "人力月第X月=上月末系统档"])
     ws_s.append(["满12口径", "从零出表；有地板则777+保护+非777补满；缺原机型不凑预填"])
+    ws_s.append(["主人确认原机型覆盖人数", len(overrides)])
     ws_s.append(["Skill", "年度薪酬计算"])
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
