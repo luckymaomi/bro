@@ -24,6 +24,13 @@
       "group": "身份"
     },
     {
+      "id": "qingxi-dashi",
+      "title": "清洗大师",
+      "path": "core/qingxi-dashi.md",
+      "listed": true,
+      "group": "通识与挖数"
+    },
+    {
       "id": "shuju-fenxi-dashi",
       "title": "数据分析大师",
       "path": "core/shuju-fenxi-dashi.md",
@@ -183,18 +190,11 @@
       ]
     },
     {
-      "id": "jianchadan-shouce-bidui-tianxie",
-      "title": "检查单手册比对填写",
-      "path": "core/jianchadan-shouce-bidui-tianxie.md",
+      "id": "shouce-dashi",
+      "title": "手册大师",
+      "path": "core/shouce-dashi.md",
       "listed": true,
-      "group": "迎审"
-    },
-    {
-      "id": "guizhang-yuedu",
-      "title": "规章阅读",
-      "path": "core/guizhang-yuedu.md",
-      "listed": true,
-      "group": "规章阅读"
+      "group": "手册"
     },
     {
       "id": "waiji-daifei-pifu-hebing",
@@ -205,13 +205,6 @@
       "resources": [
         "templates/外籍带飞批复合并-模板.xlsx"
       ]
-    },
-    {
-      "id": "xiujia-suoban-qingxi",
-      "title": "休假锁班清洗",
-      "path": "core/xiujia-suoban-qingxi.md",
-      "listed": true,
-      "group": "配套事务"
     },
     {
       "id": "niandu-jiankang-liaoyang-tongji",
