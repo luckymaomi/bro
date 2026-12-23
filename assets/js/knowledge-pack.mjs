@@ -1,4 +1,4 @@
-/** 启动口令与 Markdown 交付：单篇原文；合集带用法与目录壳；仓史直接下 HISTORY.md。 */
+/** 启动口令与 Markdown 交付：单篇原文；合集带用法与目录壳；PRD 直接下 PRD.md。 */
 import { businessCatalog, packOrderedFiles, resourcePaths } from "./catalog.mjs";
 
 /** 顶栏短口令：克隆仓库并加载；仓名／自称跟 manifest.packPrefix 与 name。 */
@@ -66,11 +66,11 @@ export function buildPackMarkdown(manifest, loadRaw, stamp) {
   return buildMarkdown(manifest, packOrderedFiles(manifest), loadRaw, stamp, `${manifest.name}合集`);
 }
 
-/** 仓史下载：manifest.history 指向根目录 HISTORY.md（时间序单文件），直接下原文。 */
+/** PRD 下载：manifest.history 指向根目录 PRD.md（需求与实现＋仓建／仓史），直接下原文。 */
 export async function buildHistoryMarkdown(manifest, loadRaw, stamp) {
   const entries = Array.isArray(manifest.history) ? manifest.history : [];
   if (!entries.length) {
-    throw new Error("清单未配置 history，无法下载仓史。");
+    throw new Error("清单未配置 history，无法下载 PRD。");
   }
   const path = entries[0]?.path;
   if (typeof path !== "string" || !path.trim()) {

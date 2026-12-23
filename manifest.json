@@ -4,8 +4,8 @@
   "remoteSkillBase": "https://raw.githubusercontent.com/luckymaomi/bro/master/",
   "history": [
     {
-      "title": "仓史时间线",
-      "path": "HISTORY.md"
+      "title": "需求与仓史（PRD）",
+      "path": "PRD.md"
     }
   ],
   "files": [
@@ -38,9 +38,9 @@
       "group": "通识与挖数"
     },
     {
-      "id": "nanhang-wangye-dashi",
-      "title": "南航网页大师",
-      "path": "core/nanhang-wangye-dashi.md",
+      "id": "chongzi-dashi",
+      "title": "虫子大师",
+      "path": "core/chongzi-dashi.md",
       "listed": true,
       "group": "系统与查询"
     },
@@ -51,16 +51,9 @@
       "listed": true,
       "group": "培训",
       "resources": [
-        "HISTORY.md",
+        "PRD.md",
         "core/feixingbu-renyuan-tiantibang.md"
       ]
-    },
-    {
-      "id": "feixingbu-renyuan-tiantibang",
-      "title": "飞行部人员天梯榜",
-      "path": "core/feixingbu-renyuan-tiantibang.md",
-      "listed": true,
-      "group": "人员画像"
     },
     {
       "id": "paiban-dashi",
@@ -68,6 +61,20 @@
       "path": "core/paiban-dashi.md",
       "listed": true,
       "group": "通识与挖数"
+    },
+    {
+      "id": "shouce-dashi",
+      "title": "手册大师",
+      "path": "core/shouce-dashi.md",
+      "listed": true,
+      "group": "手册"
+    },
+    {
+      "id": "feixingbu-renyuan-tiantibang",
+      "title": "飞行部人员天梯榜",
+      "path": "core/feixingbu-renyuan-tiantibang.md",
+      "listed": true,
+      "group": "人员画像"
     },
     {
       "id": "nanhuhang-renyuan-jiegou-baogao",
@@ -188,13 +195,6 @@
         "templates/飞行经历查询（皇帝版）-模板.xlsx",
         "requirements.txt"
       ]
-    },
-    {
-      "id": "shouce-dashi",
-      "title": "手册大师",
-      "path": "core/shouce-dashi.md",
-      "listed": true,
-      "group": "手册"
     },
     {
       "id": "waiji-daifei-pifu-hebing",

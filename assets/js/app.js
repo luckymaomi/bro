@@ -323,10 +323,10 @@ async function historyDownload() {
   try {
     const stamp = shanghaiDate();
     const markdown = await buildHistoryMarkdown(manifest, loadRaw, stamp);
-    triggerDownload(`${manifest.name}-HISTORY-${stamp}.md`, markdown);
+    triggerDownload(`${manifest.name}-PRD-${stamp}.md`, markdown);
     setStatus("");
   } catch (error) {
-    setStatus(error instanceof Error ? error.message : "仓史下载失败");
+    setStatus(error instanceof Error ? error.message : "PRD 下载失败");
   } finally {
     els.historyPack.disabled = false;
     els.historyPack.removeAttribute("aria-busy");
