@@ -24,6 +24,13 @@
       "group": "身份"
     },
     {
+      "id": "liyu",
+      "title": "俚语",
+      "path": "core/liyu.md",
+      "listed": true,
+      "group": "通识与挖数"
+    },
+    {
       "id": "qingxi-dashi",
       "title": "清洗大师",
       "path": "core/qingxi-dashi.md",
