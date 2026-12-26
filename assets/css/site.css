@@ -1,69 +1,24 @@
-.memo-bar {
-    display: grid;
-    grid-template-columns: auto minmax(300px, 1fr) auto;
-    gap: 22px;
+.memo-bar-simple {
+    display: flex;
     align-items: center;
+    gap: 16px;
 }
 
-.pack-prompt-box {
-    position: relative;
-    min-width: 0;
+.memo-bar-simple .page-find-box {
+    flex: 1 1 auto;
+    max-width: none;
 }
 
-.pack-prompt-box input {
-    width: 100%;
-    height: 48px;
-    padding: 0 88px 0 16px;
-    border: 2px solid var(--soft-border);
-    outline: 0;
-    background: var(--soft-surface-muted);
-    box-shadow: var(--hard-shadow-small);
-    color: var(--soft-ink);
-    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+.memo-bar-simple .page-find-box input {
+    height: 40px;
+    border-radius: 10px;
+}
+
+.bar-status {
+    min-height: 1.25em;
+    margin: 10px 0 0;
+    color: var(--soft-muted);
     font-size: 13px;
-    cursor: text;
-}
-
-.pack-prompt-box input:focus {
-    background: var(--soft-surface);
-    box-shadow: var(--hard-shadow-focus);
-    outline: 2px solid var(--soft-focus);
-    outline-offset: 2px;
-}
-
-.pack-prompt-copy {
-    position: absolute;
-    top: 50%;
-    right: 10px;
-    min-height: 32px;
-    padding: 4px 10px;
-    border: 2px solid var(--soft-border);
-    background: var(--soft-surface);
-    box-shadow: var(--hard-shadow-small);
-    color: var(--soft-ink);
-    font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
-    font-size: 12px;
-    transform: translateY(-50%);
-}
-
-.pack-prompt-copy:hover,
-.pack-prompt-copy:focus-visible {
-    background: var(--soft-sky);
-    color: var(--soft-on-pastel);
-}
-
-.pack-prompt-copy:focus-visible {
-    outline: 2px solid var(--soft-focus);
-    outline-offset: 2px;
-}
-
-.pack-prompt-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
 }
 
 .workspace {
@@ -501,17 +456,13 @@ mark[data-page-find-hit] {
 }
 
 @media (max-width: 520px) {
-    .memo-bar {
-        grid-template-columns: 1fr;
+    .memo-bar-simple {
+        flex-wrap: wrap;
     }
 
-    .memo-bar .support-actions {
-        grid-row: 2;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .memo-bar .pack-prompt-box {
-        grid-row: 3;
+    .memo-bar-simple .page-find-box {
+        order: 3;
+        flex: 1 1 100%;
     }
 }
 

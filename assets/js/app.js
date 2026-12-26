@@ -1,6 +1,5 @@
-/** 首页只渲染 ALL_DOCS.md 大礼包；顶栏一键下载合集。 */
+/** 首页只渲染 ALL_DOCS.md；顶栏：搜索／下载／GitHub。 */
 import { validateManifest } from "./catalog.mjs";
-import { localPackPrompt } from "./knowledge-pack.mjs";
 
 const MANIFEST_URL = new URL("../../manifest.json", import.meta.url);
 const DEFAULT_PACK = "ALL_DOCS.md";
@@ -9,9 +8,7 @@ const els = {
   brand: document.querySelector("[data-brand]"),
   content: document.querySelector("[data-content]"),
   status: document.querySelector("[data-status]"),
-  packPrompt: document.querySelector("[data-pack-prompt]"),
   pack: document.querySelector("[data-pack-download]"),
-  packCopy: document.querySelector("[data-pack-copy]"),
   findInput: document.querySelector("[data-page-find]"),
 };
 
@@ -65,52 +62,13 @@ function triggerDownload(filename, text) {
   URL.revokeObjectURL(url);
 }
 
-async function copyText(text) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  const area = document.createElement("textarea");
-  area.value = text;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.left = "-9999px";
-  document.body.appendChild(area);
-  area.select();
-  document.execCommand("copy");
-  area.remove();
-}
-
-async function flashButton(button, okText, failText, restore) {
-  const prev = restore || button.textContent;
-  try {
-    button.textContent = okText;
-  } catch {
-    button.textContent = failText;
-  }
-  window.setTimeout(() => {
-    button.textContent = prev;
-  }, 1200);
-}
-
-function syncThemeButtons() {
-  if (!window.BroTheme) return;
-  const isDark = window.BroTheme.getTheme() === "dark";
-  const label = isDark ? "切换到白天模式" : "切换到暗夜模式";
-  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-    button.setAttribute("aria-label", label);
-    button.setAttribute("aria-pressed", String(isDark));
-    button.title = label;
-  });
-}
-
 function packPath() {
   const fromManifest = typeof manifest?.packFile === "string" ? manifest.packFile.trim() : "";
   return fromManifest || DEFAULT_PACK;
 }
 
 async function renderPack() {
-  els.content.textContent = "正在加载大礼包...";
+  els.content.textContent = "正在加载合集...";
   const path = packPath();
   const markdown = await loadRaw(path);
   const body = document.createElement("div");
@@ -166,13 +124,12 @@ function findInPage(query) {
   }
   const first = root.querySelector("mark[data-page-find-hit]");
   if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
-  setStatus(hits ? `页内找到 ${hits} 处` : "页内无匹配");
+  setStatus(hits ? `找到 ${hits} 处` : "无匹配");
 }
 
 async function packDownload() {
   if (!els.pack) return;
   els.pack.disabled = true;
-  els.pack.setAttribute("aria-busy", "true");
   try {
     const path = packPath();
     triggerDownload(path.split("/").at(-1) || "ALL_DOCS.md", await loadRaw(path));
@@ -181,28 +138,6 @@ async function packDownload() {
     setStatus(error instanceof Error ? error.message : "下载失败");
   } finally {
     els.pack.disabled = false;
-    els.pack.removeAttribute("aria-busy");
-  }
-}
-
-function fillPackPrompt() {
-  if (!manifest || !els.packPrompt) return;
-  els.packPrompt.value = localPackPrompt(manifest);
-}
-
-async function packCopyPrompt() {
-  if (!manifest) return;
-  try {
-    await copyText(localPackPrompt(manifest));
-    if (els.packPrompt) {
-      els.packPrompt.focus();
-      els.packPrompt.select();
-    }
-    if (els.packCopy) await flashButton(els.packCopy, "已复制", "失败", "复制");
-    setStatus("");
-  } catch (err) {
-    console.error(err);
-    setStatus("复制失败");
   }
 }
 
@@ -212,29 +147,15 @@ async function boot() {
     if (!res.ok) throw new Error(`清单加载失败：${res.status}`);
     manifest = validateManifest(await res.json());
     if (els.brand) els.brand.textContent = manifest.name || "小弟";
-    fillPackPrompt();
     await renderPack();
   } catch (err) {
     els.content.textContent = err instanceof Error ? err.message : String(err);
   }
 }
 
-document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-  button.addEventListener("click", () => {
-    window.BroTheme?.toggleTheme();
-  });
-});
-window.addEventListener("bro:themechange", syncThemeButtons);
-syncThemeButtons();
-
 els.pack?.addEventListener("click", () => {
   void packDownload();
 });
-els.packCopy?.addEventListener("click", () => {
-  void packCopyPrompt();
-});
-els.packPrompt?.addEventListener("focus", () => els.packPrompt.select());
-els.packPrompt?.addEventListener("click", () => els.packPrompt.select());
 els.findInput?.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();

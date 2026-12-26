@@ -12,36 +12,20 @@
 </head>
 <body>
   <div class="support-shell">
-    <header class="support-bar memo-bar">
+    <header class="support-bar memo-bar memo-bar-simple">
       <a class="support-brand" href="./" title="小弟">
         <strong data-brand>小弟</strong>
       </a>
 
-      <div class="pack-prompt-box">
-        <label class="visually-hidden" for="packPrompt">合集启动语</label>
-        <input id="packPrompt" type="text" data-pack-prompt readonly autocomplete="off" spellcheck="false" title="克隆仓库并加载小弟">
-        <button class="pack-prompt-copy" type="button" data-pack-copy title="复制">复制</button>
-        <span class="pack-prompt-status" data-status role="status" aria-live="polite"></span>
-      </div>
-
       <div class="page-find-box">
         <label class="visually-hidden" for="pageFind">页内搜索</label>
-        <input id="pageFind" type="search" data-page-find placeholder="页内搜索，回车定位" autocomplete="off" spellcheck="false" title="在合集正文里搜索">
+        <input id="pageFind" type="search" data-page-find placeholder="搜索" autocomplete="off" spellcheck="false" title="页内搜索，回车定位">
       </div>
 
       <nav class="support-actions" aria-label="页面操作">
-        <button class="support-icon-button" type="button" data-pack-download aria-label="下载大礼包" title="下载 ALL_DOCS.md（AGENTS＋README＋技能＋历史任务＋PRD）">
+        <button class="support-icon-button" type="button" data-pack-download aria-label="下载" title="下载 ALL_DOCS.md">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
-          </svg>
-        </button>
-        <button class="support-icon-button" type="button" data-theme-toggle aria-label="切换到暗夜模式" aria-pressed="false" title="切换到暗夜模式">
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
-          </svg>
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.99 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 20.99 12.79Z"></path>
           </svg>
         </button>
         <a class="support-icon-button" href="https://github.com/luckymaomi/bro" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
@@ -51,6 +35,8 @@
         </a>
       </nav>
     </header>
+
+    <p class="bar-status" data-status role="status" aria-live="polite"></p>
 
     <div class="workspace workspace-single">
       <main class="main-panel main-panel-full">
