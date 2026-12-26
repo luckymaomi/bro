@@ -190,21 +190,15 @@ input {
     .support-bar {
         position: relative;
         top: auto;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 16px;
-        padding: 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
     }
 
     .support-actions {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(40px, 1fr));
-    }
-
-    .support-link,
-    .support-icon-button {
-        width: 100%;
-        min-width: 0;
+        display: flex;
+        flex: 0 0 auto;
+        gap: 8px;
     }
 
     .support-main {
@@ -215,14 +209,6 @@ input {
 @media (max-width: 520px) {
     .support-brand strong {
         font-size: 16px;
-    }
-
-    .support-bar {
-        grid-template-columns: 1fr;
-    }
-
-    .support-actions {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 

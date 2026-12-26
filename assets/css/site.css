@@ -405,15 +405,6 @@ mark[data-page-find-hit] {
 }
 
 @media (max-width: 900px) {
-    .memo-bar {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .memo-bar .pack-prompt-box {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
     .workspace {
         grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
         gap: 18px;
