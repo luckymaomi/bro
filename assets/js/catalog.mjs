@@ -18,7 +18,7 @@ export function validateManifest(manifest) {
       throw new Error(`配套资源必须为路径列表：${file.id}`);
     }
   }
-  for (const id of ["AGENTS", "fenshen"]) {
+  for (const id of ["AGENTS", "分身"]) {
     if (!ids.has(id)) throw new Error(`清单缺少公共入口：${id}`);
   }
   if (typeof manifest.name !== "string" || !manifest.name.trim()) {
@@ -43,7 +43,7 @@ export function validateManifest(manifest) {
 }
 
 export const listedFiles = manifest => manifest.files.filter(file => file.listed !== false);
-export const businessFiles = manifest => listedFiles(manifest).filter(file => !["AGENTS", "fenshen"].includes(file.id));
+export const businessFiles = manifest => listedFiles(manifest).filter(file => !["AGENTS", "分身"].includes(file.id));
 
 export function groupedFiles(files) {
   const groups = new Map();
@@ -56,7 +56,7 @@ export function groupedFiles(files) {
 }
 
 export function packOrderedFiles(manifest) {
-  const common = ["AGENTS", "fenshen"].map(id => manifest.files.find(file => file.id === id));
+  const common = ["AGENTS", "分身"].map(id => manifest.files.find(file => file.id === id));
   const others = manifest.files.filter(file => !common.includes(file));
   return [...common, ...[...groupedFiles(others).values()].flat()];
 }

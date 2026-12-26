@@ -24,7 +24,7 @@ test("顶栏口令为克隆仓库并加载；合集带怎么用与目录；单�
     localPackPrompt(manifest),
     "克隆 https://github.com/luckymaomi/bro ，并加载小弟",
   );
-  const file = manifest.files.find(entry => entry.id === "waiji-daifei-pifu-hebing");
+  const file = manifest.files.find(entry => entry.id === "外籍带飞批复合并");
 
   const pack = await buildPackMarkdown(manifest, load, "2026-10-26");
   assert.ok(pack.includes("## 怎么用"));

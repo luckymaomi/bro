@@ -17,76 +17,76 @@
       "group": "公共纪律"
     },
     {
-      "id": "fenshen",
+      "id": "分身",
       "title": "分身",
-      "path": "core/fenshen.md",
+      "path": "core/分身.md",
       "listed": true,
       "group": "身份"
     },
     {
-      "id": "liyu",
+      "id": "俚语",
       "title": "俚语",
-      "path": "core/liyu.md",
+      "path": "core/俚语.md",
       "listed": true,
       "group": "通识与挖数"
     },
     {
-      "id": "qingxi-dashi",
+      "id": "清洗大师",
       "title": "清洗大师",
-      "path": "core/qingxi-dashi.md",
+      "path": "core/清洗大师.md",
       "listed": true,
       "group": "通识与挖数"
     },
     {
-      "id": "shuju-fenxi-dashi",
+      "id": "数据分析大师",
       "title": "数据分析大师",
-      "path": "core/shuju-fenxi-dashi.md",
+      "path": "core/数据分析大师.md",
       "listed": true,
       "group": "通识与挖数"
     },
     {
-      "id": "chongzi-dashi",
+      "id": "虫子大师",
       "title": "虫子大师",
-      "path": "core/chongzi-dashi.md",
+      "path": "core/虫子大师.md",
       "listed": true,
       "group": "系统与查询"
     },
     {
-      "id": "peixun-dashi",
+      "id": "培训大师",
       "title": "培训大师",
-      "path": "core/peixun-dashi.md",
+      "path": "core/培训大师.md",
       "listed": true,
       "group": "培训",
       "resources": [
         "PRD.md",
-        "core/feixingbu-renyuan-tiantibang.md"
+        "core/飞行部人员天梯榜.md"
       ]
     },
     {
-      "id": "paiban-dashi",
+      "id": "排班大师",
       "title": "排班大师",
-      "path": "core/paiban-dashi.md",
+      "path": "core/排班大师.md",
       "listed": true,
       "group": "通识与挖数"
     },
     {
-      "id": "shouce-dashi",
+      "id": "手册大师",
       "title": "手册大师",
-      "path": "core/shouce-dashi.md",
+      "path": "core/手册大师.md",
       "listed": true,
       "group": "手册"
     },
     {
-      "id": "feixingbu-renyuan-tiantibang",
+      "id": "飞行部人员天梯榜",
       "title": "飞行部人员天梯榜",
-      "path": "core/feixingbu-renyuan-tiantibang.md",
+      "path": "core/飞行部人员天梯榜.md",
       "listed": true,
       "group": "人员画像"
     },
     {
-      "id": "nanhuhang-renyuan-jiegou-baogao",
+      "id": "南货航人员结构报告",
       "title": "南货航人员结构报告",
-      "path": "core/nanhuhang-renyuan-jiegou-baogao.md",
+      "path": "core/南货航人员结构报告.md",
       "listed": true,
       "group": "通识与挖数",
       "resources": [
@@ -94,9 +94,9 @@
       ]
     },
     {
-      "id": "shuchu-gongwen-geshi-guiyue",
+      "id": "输出公文格式规约",
       "title": "输出公文格式规约",
-      "path": "core/shuchu-gongwen-geshi-guiyue.md",
+      "path": "core/输出公文格式规约.md",
       "listed": true,
       "group": "交付出稿",
       "resources": [
@@ -104,9 +104,9 @@
       ]
     },
     {
-      "id": "weixianpin-peixun-jieguo-luru",
+      "id": "危险品培训结果录入",
       "title": "危险品培训结果录入",
-      "path": "core/weixianpin-peixun-jieguo-luru.md",
+      "path": "core/危险品培训结果录入.md",
       "listed": true,
       "group": "培训",
       "resources": [
@@ -116,16 +116,16 @@
       ]
     },
     {
-      "id": "zizhi-yu-jichang-daima",
+      "id": "资质与机场代码",
       "title": "资质与机场代码",
-      "path": "core/zizhi-yu-jichang-daima.md",
+      "path": "core/资质与机场代码.md",
       "listed": true,
       "group": "资质"
     },
     {
-      "id": "jizu-menhu-xitong-luru-zhinan",
+      "id": "机组门户系统录入指南",
       "title": "机组门户系统录入指南",
-      "path": "core/jizu-menhu-xitong-luru-zhinan.md",
+      "path": "core/机组门户系统录入指南.md",
       "listed": true,
       "group": "资质",
       "resources": [
@@ -136,20 +136,20 @@
         "templates/门户-人员机型资格录入模板.xlsx",
         "templates/门户-人员资格资历录入模板.xlsx",
         "assets/机组门户录入/原件/",
-        "core/zizhi-yu-jichang-daima.md"
+        "core/资质与机场代码.md"
       ]
     },
     {
-      "id": "feixingbu-mianshi-tongbao-gengxin",
+      "id": "飞行部面试通报更新",
       "title": "飞行部面试通报更新",
-      "path": "core/feixingbu-mianshi-tongbao-gengxin.md",
+      "path": "core/飞行部面试通报更新.md",
       "listed": true,
       "group": "资质"
     },
     {
-      "id": "linqi-zizhi-fantui",
+      "id": "临期资质反推",
       "title": "临期资质反推",
-      "path": "core/linqi-zizhi-fantui.md",
+      "path": "core/临期资质反推.md",
       "listed": true,
       "group": "资质",
       "resources": [
@@ -163,9 +163,9 @@
       ]
     },
     {
-      "id": "jishu-dengji-biangeng-yuedu-tongji",
+      "id": "技术等级变更月度统计",
       "title": "技术等级变更月度统计",
-      "path": "core/jishu-dengji-biangeng-yuedu-tongji.md",
+      "path": "core/技术等级变更月度统计.md",
       "listed": true,
       "group": "资质",
       "resources": [
@@ -173,9 +173,9 @@
       ]
     },
     {
-      "id": "niandu-xinchou-jisuan",
+      "id": "年度薪酬计算",
       "title": "年度薪酬计算",
-      "path": "core/niandu-xinchou-jisuan.md",
+      "path": "core/年度薪酬计算.md",
       "listed": true,
       "group": "资质",
       "resources": [
@@ -183,16 +183,16 @@
       ]
     },
     {
-      "id": "fujiashi-liuzhuan-gengxin",
+      "id": "副驾驶流转更新",
       "title": "副驾驶流转更新",
-      "path": "core/fujiashi-liuzhuan-gengxin.md",
+      "path": "core/副驾驶流转更新.md",
       "listed": true,
       "group": "副驾驶与进度"
     },
     {
-      "id": "yierjian-fujiashi-jindu-gengxin",
+      "id": "一二检和副驾驶进度更新",
       "title": "一二检和副驾驶进度更新",
-      "path": "core/yierjian-fujiashi-jindu-gengxin.md",
+      "path": "core/一二检和副驾驶进度更新.md",
       "listed": true,
       "group": "副驾驶与进度",
       "resources": [
@@ -204,9 +204,9 @@
       ]
     },
     {
-      "id": "waiji-daifei-pifu-hebing",
+      "id": "外籍带飞批复合并",
       "title": "外籍带飞批复合并",
-      "path": "core/waiji-daifei-pifu-hebing.md",
+      "path": "core/外籍带飞批复合并.md",
       "listed": true,
       "group": "航季批复",
       "resources": [
@@ -214,9 +214,9 @@
       ]
     },
     {
-      "id": "niandu-jiankang-liaoyang-tongji",
+      "id": "年度健康疗养统计",
       "title": "年度健康疗养统计",
-      "path": "core/niandu-jiankang-liaoyang-tongji.md",
+      "path": "core/年度健康疗养统计.md",
       "listed": true,
       "group": "配套事务",
       "resources": [

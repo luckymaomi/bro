@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26",
+  "purpose": "局方 FSOP 检查列表：页面中文列 ↔ 接口英文字段。脚本导出／对账只读本文件；改文案改 zh，改接口改 apiField 并复拉验证。",
+  "notes": [
+    "接口拼写事实：熟练检查下次基准月字段名为 NEXT_MONTN（少一个 H），不是笔误。",
+    "档案号 PC 列表常见 ARCHIVE_NO（末尾空格需 strip）；LINE 列表常见 PIOLTARCHIVENO（接口拼写 PIOLT）。",
+    "管理局／航空公司列表响应多为 REGIONID／ORGID 代码，当前 list 响应不带中文机关名；需要中文名时另查码表，不在本映射臆造。",
+    "「操作」仅为页面按钮列，接口无对应字段。"
+  ],
+  "lists": {
+    "pc": {
+      "id": "pc",
+      "titleZh": "熟练检查",
+      "titleEn": "proficiency check",
+      "endpoint": "POST https://fsop.caac.gov.cn/yzzzm/check/pc/list",
+      "checkTypes": ["PC-PIC", "PC-CP"],
+      "covers": "全员：机长 PC-PIC，副驾驶 PC-CP",
+      "columns": [
+        {
+          "zh": "被检查人",
+          "apiField": "PILOTNAME",
+          "role": "identity",
+          "notes": "中文名；另有 PILOTNAMEENG 英文名，页面本表未列"
+        },
+        {
+          "zh": "档案编号",
+          "apiField": "ARCHIVE_NO",
+          "fallbackApiFields": ["PIOLTARCHIVENO"],
+          "role": "identity",
+          "notes": "读取后 strip 空白"
+        },
+        {
+          "zh": "执照编号",
+          "apiField": "LICENSE_NO",
+          "role": "identity"
+        },
+        {
+          "zh": "检查日期",
+          "apiField": "CHECK_DATE",
+          "role": "event",
+          "notes": "毫秒时间戳；人表「熟练检查」列不对齐本字段，120-100 非转机型起算才用本字段"
+        },
+        {
+          "zh": "检查类型",
+          "apiField": "CHECK_TYPE",
+          "fallbackApiFields": ["CHECK_TYPE_CN"],
+          "role": "event"
+        },
+        {
+          "zh": "航空器型号",
+          "apiField": "AC_MODEL_ID_CN",
+          "role": "event",
+          "notes": "货航主看 B-777"
+        },
+        {
+          "zh": "本次检查基准月",
+          "apiField": "BASE_MONTH",
+          "role": "cycle",
+          "notes": "页面常显示到年月"
+        },
+        {
+          "zh": "下次检查基准月",
+          "apiField": "NEXT_MONTN",
+          "role": "cycle",
+          "notes": "监控与人表对齐的权威「下次」侧；人表熟练检查＝本月再＋1 个月月末"
+        },
+        {
+          "zh": "备注",
+          "apiField": "NOTES",
+          "role": "meta"
+        },
+        {
+          "zh": "状态",
+          "apiField": "STATE",
+          "role": "status",
+          "notes": "0 正常／1 临期／2 过期／3 不合格／4 未检查；RESULT 另见，1＝通过类"
+        },
+        {
+          "zh": "操作",
+          "apiField": null,
+          "role": "ui-only",
+          "notes": "页面操作列，接口无字段；导出省略"
+        }
+      ],
+      "extraUsefulFields": [
+        { "apiField": "PILOTNAMEENG", "zh": "英文姓名", "notes": "页面熟练检查表未列，对账外籍可用" },
+        { "apiField": "RESULT", "zh": "检查结果码", "notes": "与 STATE 联读" },
+        { "apiField": "EXAMINER", "zh": "检查员", "notes": "页面熟练检查表未列" }
+      ]
+    },
+    "line": {
+      "id": "line",
+      "titleZh": "航线检查（机长年度）",
+      "titleEn": "line check / captain annual",
+      "endpoint": "POST https://fsop.caac.gov.cn/yzzzm/check/others/list",
+      "checkTypes": ["LINE"],
+      "covers": "机长侧；副驾驶人表常见／，一般不盯",
+      "columns": [
+        {
+          "zh": "姓名",
+          "apiField": "PILOTNAME",
+          "role": "identity"
+        },
+        {
+          "zh": "英文姓名",
+          "apiField": "PILOTNAMEENG",
+          "role": "identity"
+        },
+        {
+          "zh": "下次检查时间",
+          "apiField": "NEXT_DATE",
+          "fallbackApiFields": ["NEXT_MONTN", "NEXT_EXP_DATE"],
+          "role": "cycle",
+          "notes": "人表「机长年度」＝下次检查时间所在月再＋1 个月月末"
+        },
+        {
+          "zh": "检查时间",
+          "apiField": "CHECK_DATE",
+          "role": "event",
+          "notes": "不当人表机长年度列的对齐基准"
+        },
+        {
+          "zh": "基准月",
+          "apiField": "BASE_MONTH",
+          "role": "cycle"
+        },
+        {
+          "zh": "飞机航线",
+          "apiField": "CHECK_LINE",
+          "role": "event"
+        },
+        {
+          "zh": "管理局",
+          "apiField": "REGIONID",
+          "role": "org",
+          "notes": "代码；list 响应无中文局名"
+        },
+        {
+          "zh": "航空公司",
+          "apiField": "ORGID",
+          "role": "org",
+          "notes": "代码；list 响应无中文公司名"
+        },
+        {
+          "zh": "检查员",
+          "apiField": "EXAMINER",
+          "role": "event"
+        },
+        {
+          "zh": "执照编号",
+          "apiField": "LICENSE_NO",
+          "role": "identity"
+        },
+        {
+          "zh": "合格",
+          "apiField": "RESULT",
+          "role": "status",
+          "notes": "1＝合格／通过；页面「合格」列对应本字段"
+        }
+      ],
+      "extraUsefulFields": [
+        { "apiField": "PIOLTARCHIVENO", "zh": "档案编号", "notes": "页面航线检查表未列；strip 后可作对齐键" },
+        { "apiField": "CHECK_TYPE_CN", "zh": "检查类型中文", "notes": "如「机长航线」" },
+        { "apiField": "GQJG_STATE", "zh": "过期结果状态筛", "notes": "筛选参数名 gqjg_state（有下划线）" }
+      ]
+    }
+  },
+  "tableAlign": {
+    "shili_熟练检查": {
+      "sourceList": "pc",
+      "rule": "NEXT_MONTN 所在月 +1 个日历月的月末",
+      "notFrom": "CHECK_DATE",
+      "handbook": "飞行技术管理手册 R01-08：前6个日历月；基准月前后一个月内完成均有效",
+      "note": "人表写有效期；+1月末有手册宽限支撑"
+    },
+    "shili_机长年度": {
+      "sourceList": "line",
+      "rule": "NEXT_DATE（无则 NEXT_MONTN）所在月 +1 个日历月的月末",
+      "notFrom": "CHECK_DATE",
+      "handbook": "飞行技术管理手册 R01-08：机长应在12个日历月之内通过航线检查；无「基准月前后一个月」原文",
+      "fsopFact": "LINE实拉：下次检查月=BASE_MONTH+12（全量）；下次日以NEXT_DATE为准，勿用检查日硬加一年同日",
+      "note": "人表+1月末是填表习惯；盯是否该做必须以局方NEXT_DATE为准，人表多写一个月不是可延期做检窗口"
+    }
+  }
+}

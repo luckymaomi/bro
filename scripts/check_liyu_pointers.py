@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""核对 core/liyu.md「细则听哪篇」是否挂得上 manifest.json 技能名（或白名单）。"""
+"""核对 core/俚语.md「细则听哪篇」是否挂得上 manifest.json 技能名（或白名单）。"""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LIYU = ROOT / "core" / "liyu.md"
+LIYU = ROOT / "core" / "俚语.md"
 MANIFEST = ROOT / "manifest.json"
 
 # 非技能出处：允许单独出现，或与技能名并列
