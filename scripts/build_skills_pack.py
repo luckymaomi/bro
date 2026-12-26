@@ -146,12 +146,6 @@ def verify_pack(manifest: dict, pack_text: str) -> list[str]:
 
 def write_pack(text: str) -> None:
     PACK_PATH.write_text(text, encoding="utf-8", newline="\n")
-    # 旧英文名保留短跳转，避免外链仍指 ALL_SKILLS.md 时摸空
-    (ROOT / "ALL_SKILLS.md").write_text(
-        f"# Moved\n\nUse `{PACK_NAME}` (full docs pack: AGENTS + README + skills + history + PRD).\n",
-        encoding="utf-8",
-        newline="\n",
-    )
 
 
 def _strip_stamp(s: str) -> str:
