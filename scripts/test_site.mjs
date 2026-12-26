@@ -26,10 +26,11 @@ test("顶栏口令为克隆仓库并加载；英文大礼包 ALL_DOCS.md 存在"
   );
   const packFile = manifest.packFile || "ALL_DOCS.md";
   const packText = await load(packFile);
-  assert.ok(packText.includes("# "));
-  assert.ok(packText.includes("===== AGENTS（AGENTS.md） ====="));
-  assert.ok(packText.includes("===== README（README.md） ====="));
-  assert.ok(packText.includes("===== PRD（PRD.md） ====="));
+  assert.ok(packText.startsWith("# 小弟-合集"));
+  assert.ok(!/^===== /.test(packText));
+  assert.ok(!packText.includes("（AGENTS.md）"));
+  assert.ok(packText.includes("# 小弟 Agent 规约"));
+  assert.ok((await load("PRD.md")).trim() && packText.includes((await load("PRD.md")).trim().slice(0, 80)));
   const file = manifest.files.find(entry => entry.id === "外籍带飞批复合并");
   const body = (await load(file.path)).trimEnd() + "\n";
   const markdown = await buildSkillMarkdown(file, load);
