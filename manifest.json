@@ -5,8 +5,8 @@
   "remoteSkillBase": "https://raw.githubusercontent.com/luckymaomi/bro/master/",
   "history": [
     {
-      "title": "需求与仓史（PRD）",
-      "path": "PRD.md"
+      "title": "仓建演进（HISTORY）",
+      "path": "HISTORY.md"
     }
   ],
   "files": [

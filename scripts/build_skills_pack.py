@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 拼根目录英文大礼包 ALL_DOCS.md：
-  README → AGENTS → PRD → 技能库(core，按 manifest，不含已前置的根文件) → 历史任务
+  README → AGENTS → PRD → HISTORY → 技能库(core，按 manifest，不含已前置的根文件) → 历史任务
 无合集抬头；篇与篇之间不插 ===== 分隔符。
 用法：
   python scripts/build_skills_pack.py
@@ -22,7 +22,7 @@ PACK_NAME = "ALL_DOCS.md"
 PACK_PATH = ROOT / PACK_NAME
 HISTORY_DIR = ROOT / "历史任务"
 # 已在大礼包前段单独收录，技能段不再重复
-FRONT_PATHS = frozenset({"README.md", "AGENTS.md", "PRD.md"})
+FRONT_PATHS = frozenset({"README.md", "AGENTS.md", "PRD.md", "HISTORY.md"})
 FRONT_IDS = frozenset({"AGENTS"})
 # 技能段开头优先
 LEAD_SKILL_IDS = ("分身",)
@@ -74,6 +74,7 @@ def source_sections(manifest: dict) -> list[tuple[str, str]]:
         ("README.md", read_md(ROOT / "README.md")),
         ("AGENTS.md", read_md(ROOT / "AGENTS.md")),
         ("PRD.md", read_md(ROOT / "PRD.md")),
+        ("HISTORY.md", read_md(ROOT / "HISTORY.md")),
     ]
     for f in pack_ordered_skills(manifest):
         rel = str(f["path"]).replace("\\", "/")

@@ -19,7 +19,7 @@ test("新增清单项直接进入技能目录与合集，无需修改分身或�
   assert.equal(new Set(packOrderedFiles(extended).map(file => file.id)).size, extended.files.length);
 });
 
-test("英文大礼包 ALL_DOCS.md：README 起头、AGENTS/PRD 各一次、无合集抬头", async () => {
+test("英文大礼包 ALL_DOCS.md：README 起头、根文件各一次、含 HISTORY", async () => {
   assert.equal(
     localPackPrompt(manifest),
     "克隆 https://github.com/luckymaomi/bro ，并加载小弟",
@@ -30,11 +30,15 @@ test("英文大礼包 ALL_DOCS.md：README 起头、AGENTS/PRD 各一次、无�
   const readme = norm(await load("README.md")).trim();
   const agents = norm(await load("AGENTS.md")).trim();
   const prd = norm(await load("PRD.md")).trim();
+  const history = norm(await load("HISTORY.md")).trim();
   assert.ok(readme.length > 0 && packText.startsWith(readme));
   assert.equal(packText.includes("# 小弟-合集"), false);
   assert.equal(packText.split(agents).length - 1, 1);
   assert.equal(packText.split(prd).length - 1, 1);
+  assert.equal(packText.split(history).length - 1, 1);
   assert.ok(packText.indexOf(agents) < packText.indexOf(prd));
+  assert.ok(packText.indexOf(prd) < packText.indexOf(history));
+  assert.equal(manifest.history?.[0]?.path, "HISTORY.md");
   const file = manifest.files.find(entry => entry.id === "外籍带飞批复合并");
   const body = (await load(file.path)).trimEnd() + "\n";
   const markdown = await buildSkillMarkdown(file, load);
