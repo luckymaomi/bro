@@ -86,6 +86,13 @@ def check_project(root: Path) -> None:
             raise ValueError(f"Missing or invalid local file: {path}")
         return target
 
+    def require_path(path: str, base: Path = root) -> Path:
+        """文件或目录均可（配套资源里可有文件夹）。"""
+        target = (base / unquote(path)).resolve()
+        if not target.is_relative_to(root) or not target.exists():
+            raise ValueError(f"Missing or invalid local path: {path}")
+        return target
+
     manifest = json.loads(require_file("manifest.json").read_text(encoding="utf-8"))
     entries = manifest.get("files")
     if not isinstance(entries, list) or not entries:
@@ -107,9 +114,9 @@ def check_project(root: Path) -> None:
         if not isinstance(resources, list) or any(not isinstance(p, str) or not p.strip() for p in resources):
             raise ValueError(f"Invalid resources: {entry['id']}")
         for resource in resources:
-            require_file(resource)
-    if not {"AGENTS", "fenshen"}.issubset(ids):
-        raise ValueError("Missing AGENTS or fenshen entry.")
+            require_path(resource)
+    if not {"AGENTS", "分身"}.issubset(ids):
+        raise ValueError("Missing AGENTS or 分身 entry.")
     remote = urlsplit(manifest.get("remoteSkillBase", ""))
     if remote.scheme not in ("http", "https") or not remote.netloc:
         raise ValueError("Invalid remoteSkillBase.")
@@ -139,6 +146,30 @@ def check_project(root: Path) -> None:
         for path in re.findall(r'''\bimport\s+(?:[^;]*?\bfrom\s*)?["'](\.[^"']+)["']''', source):
             require_file(path, module.parent)
 
+    # 英文合集：重建并确认清单每篇都收进 ALL_SKILLS.md
+    pack_script = root / "scripts" / "build_skills_pack.py"
+    if not pack_script.is_file():
+        raise ValueError("Missing scripts/build_skills_pack.py")
+    built = subprocess.run(
+        [sys.executable, str(pack_script)],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if built.returncode != 0:
+        raise ValueError((built.stderr or built.stdout or "ALL_SKILLS.md build failed").strip())
+    checked = subprocess.run(
+        [sys.executable, str(pack_script), "--check"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if checked.returncode != 0:
+        raise ValueError((checked.stderr or checked.stdout or "ALL_SKILLS.md check failed").strip())
+    require_file("ALL_SKILLS.md")
+
 
 def main() -> int:
     args = parse_args()
@@ -151,11 +182,19 @@ def main() -> int:
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"[bro] {error}", file=sys.stderr)
             return 1
-        print("[bro] Manifest, skills, resources and page/module references verified.")
+        print("[bro] Manifest, skills, resources, page/module refs and ALL_SKILLS.md verified.")
         return 0
 
     if not index_file.exists():
         print("[bro] index.html not found.", file=sys.stderr)
+        return 1
+
+    # 开站前刷新英文合集，保证下载／raw 与当前技能一致
+    try:
+        check_project(project_root)
+        print("[bro] Preflight OK（含 ALL_SKILLS.md）.")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"[bro] Preflight failed: {error}", file=sys.stderr)
         return 1
 
     try:

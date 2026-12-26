@@ -305,8 +305,16 @@ async function packDownload() {
   els.pack.setAttribute("aria-busy", "true");
   try {
     const stamp = shanghaiDate();
-    const markdown = await buildPackMarkdown(manifest, loadRaw, stamp);
-    triggerDownload(`我的${manifest.name}-${stamp}.md`, markdown);
+    // 优先根目录英文合集 ALL_SKILLS.md（ASCII 路径，避免中文 core 路径在 GitHub raw 上别扭）
+    let markdown = "";
+    let filename = "ALL_SKILLS.md";
+    try {
+      markdown = await loadRaw("ALL_SKILLS.md");
+    } catch {
+      markdown = await buildPackMarkdown(manifest, loadRaw, stamp);
+      filename = `bro-skills-pack-${stamp}.md`;
+    }
+    triggerDownload(filename, markdown);
     setStatus("");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "合集下载失败");
