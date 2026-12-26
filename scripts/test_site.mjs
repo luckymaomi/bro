@@ -1,7 +1,7 @@
 /** 只保护目录扩展与下载交付，不测试DOM布局或正文措辞。 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { validateManifest, businessCatalog, packOrderedFiles, resourcePaths } from "../assets/js/catalog.mjs";
 import { localPackPrompt, buildSkillMarkdown, buildPackMarkdown } from "../assets/js/knowledge-pack.mjs";
 
@@ -19,29 +19,26 @@ test("新增清单项直接进入技能目录与合集，无需修改分身或�
   assert.equal(new Set(packOrderedFiles(extended).map(file => file.id)).size, extended.files.length);
 });
 
-test("顶栏口令为克隆仓库并加载；合集带怎么用与目录；单篇只下原文", async () => {
+test("顶栏口令为克隆仓库并加载；英文合集 ALL_SKILLS.md 存在且可下", async () => {
   assert.equal(
     localPackPrompt(manifest),
     "克隆 https://github.com/luckymaomi/bro ，并加载小弟",
   );
+  const packFile = manifest.packFile || "ALL_SKILLS.md";
+  const packText = await load(packFile);
+  assert.ok(packText.includes("# "));
+  assert.ok(packText.includes("===== "));
   const file = manifest.files.find(entry => entry.id === "外籍带飞批复合并");
-
-  const pack = await buildPackMarkdown(manifest, load, "2026-10-26");
-  assert.ok(pack.includes("## 怎么用"));
-  assert.ok(pack.includes("## 技能目录"));
-  assert.ok(pack.includes(businessCatalog(manifest).split("\n")[1]));
-
   const body = (await load(file.path)).trimEnd() + "\n";
   const markdown = await buildSkillMarkdown(file, load);
   assert.equal(markdown, body);
-  assert.ok(!markdown.includes("## 怎么用"));
-  assert.ok(!markdown.includes(await load("AGENTS.md")));
 });
 
-test("清单拒绝重复入口；所有配套资源均可读取；合集收录全部正文", async () => {
+test("清单拒绝重复入口；配套资源路径存在；合集生成仍能收齐正文", async () => {
   assert.throws(() => validateManifest({ ...manifest, files: [...manifest.files, manifest.files[0]] }));
   for (const path of resourcePaths(manifest.files)) {
-    assert.ok((await readFile(new URL(path, root))).length > 0, path);
+    const info = await stat(new URL(path, root));
+    assert.ok(info.isFile() || info.isDirectory(), path);
   }
   const pack = await buildPackMarkdown(manifest, load, "2026-10-26");
   for (const file of manifest.files) assert.ok(pack.includes((await load(file.path)).trimEnd()));

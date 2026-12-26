@@ -1,35 +1,23 @@
-import { validateManifest, listedFiles as catalogFiles, resourcePaths } from "./catalog.mjs";
-import { localPackPrompt, buildSkillMarkdown, buildPackMarkdown, buildHistoryMarkdown } from "./knowledge-pack.mjs";
+/** 首页只渲染根目录英文合集 ALL_SKILLS.md；顶栏下载合集／PRD。 */
+import { validateManifest } from "./catalog.mjs";
+import { localPackPrompt, buildHistoryMarkdown } from "./knowledge-pack.mjs";
 
 const MANIFEST_URL = new URL("../../manifest.json", import.meta.url);
+const PACK_FILE = "ALL_SKILLS.md";
 
 const els = {
   brand: document.querySelector("[data-brand]"),
-  nav: document.querySelector("[data-nav]"),
   content: document.querySelector("[data-content]"),
   status: document.querySelector("[data-status]"),
   packPrompt: document.querySelector("[data-pack-prompt]"),
   pack: document.querySelector("[data-pack-download]"),
   historyPack: document.querySelector("[data-history-download]"),
   packCopy: document.querySelector("[data-pack-copy]"),
-  sidebarMenu: document.querySelector("#sidebarMenu"),
+  findInput: document.querySelector("[data-page-find]"),
 };
 
 let manifest = null;
-let activeId = null;
-let renderVersion = 0;
 const cache = new Map();
-
-function listedFiles() {
-  return manifest ? catalogFiles(manifest) : [];
-}
-
-function stripFrontMatter(raw) {
-  if (!raw.startsWith("---")) return raw;
-  const end = raw.indexOf("\n---", 3);
-  if (end === -1) return raw;
-  return raw.slice(end + 4).replace(/^\s+/, "");
-}
 
 function setStatus(text) {
   if (els.status) els.status.textContent = text || "";
@@ -45,7 +33,6 @@ async function fetchText(path) {
 async function loadRaw(path) {
   const cached = cache.get(path);
   if (cached !== undefined) return cached;
-
   const request = fetchText(path)
     .then((text) => {
       cache.set(path, text);
@@ -55,7 +42,6 @@ async function loadRaw(path) {
       cache.delete(path);
       throw err;
     });
-
   cache.set(path, request);
   return request;
 }
@@ -68,13 +54,6 @@ function wrapTables(root) {
     table.parentNode?.insertBefore(wrapper, table);
     wrapper.appendChild(table);
   });
-}
-
-function downloadName(file) {
-  const title = String(file.title || file.id || "file")
-    .replace(/[\\/:*?"<>|]/g, "_")
-    .trim() || "file";
-  return /\.md$/i.test(title) ? title : `${title}.md`;
 }
 
 function triggerDownload(filename, text) {
@@ -115,18 +94,6 @@ async function flashButton(button, okText, failText, restore) {
   }, 1200);
 }
 
-function closeMobileMenu() {
-  if (!els.sidebarMenu || window.matchMedia("(min-width: 768px)").matches) return;
-  const collapse = window.bootstrap?.Collapse?.getOrCreateInstance(els.sidebarMenu, {
-    toggle: false,
-  });
-  if (els.sidebarMenu.classList.contains("collapsing")) {
-    els.sidebarMenu.addEventListener("shown.bs.collapse", () => collapse?.hide(), { once: true });
-    return;
-  }
-  collapse?.hide();
-}
-
 function syncThemeButtons() {
   if (!window.BroTheme) return;
   const isDark = window.BroTheme.getTheme() === "dark";
@@ -138,183 +105,84 @@ function syncThemeButtons() {
   });
 }
 
-function markActive(id) {
-  els.nav.querySelectorAll(".nav-link").forEach((link) => {
-    link.classList.toggle("active", link.dataset.id === id);
-  });
-}
-
-function createNavLink(file) {
-  const link = document.createElement("a");
-  link.href = `#${encodeURIComponent(file.id)}`;
-  link.className = "nav-link";
-  link.dataset.id = file.id;
-
-  const head = document.createElement("span");
-  head.className = "memo-link-head";
-  const title = document.createElement("span");
-  title.className = "memo-link-title";
-  title.textContent = file.title;
-  head.appendChild(title);
-  link.appendChild(head);
-
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    selectFile(file.id);
-  });
-
-  return link;
-}
-
-function renderFullList() {
-  els.nav.replaceChildren();
-  for (const file of listedFiles()) {
-    els.nav.appendChild(createNavLink(file));
-  }
-  if (activeId) markActive(activeId);
-}
-
-function renderResources(file) {
-  const paths = resourcePaths([file]);
-  if (!paths.length) return null;
-  const section = document.createElement("details");
-  const title = document.createElement("summary");
-  title.textContent = "配套资源";
-  const list = document.createElement("ul");
-  for (const path of paths) {
-    const href = new URL(path, document.baseURI).href;
-    const name = path.split("/").at(-1);
-    const isHtml = /\.html?$/i.test(path);
-
-    if (isHtml) {
-      const item = document.createElement("li");
-      item.className = "resource-embed";
-      const embed = document.createElement("details");
-      embed.className = "resource-html";
-      const summary = document.createElement("summary");
-      summary.textContent = name;
-      const actions = document.createElement("p");
-      actions.className = "resource-html-actions";
-      const openLink = document.createElement("a");
-      openLink.href = href;
-      openLink.target = "_blank";
-      openLink.rel = "noopener noreferrer";
-      openLink.textContent = "新标签打开";
-      actions.append(openLink);
-      const frame = document.createElement("iframe");
-      frame.className = "resource-html-frame";
-      frame.src = href;
-      frame.title = name;
-      frame.loading = "lazy";
-      embed.append(summary, actions, frame);
-      item.append(embed);
-      list.append(item);
-      continue;
-    }
-
-    const item = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = href;
-    link.textContent = path;
-    link.download = name;
-    item.append(link);
-    list.append(item);
-  }
-  section.append(title, list);
-  return section;
-}
-
-function renderToolbar(file) {
-  const toolbar = document.createElement("div");
-  toolbar.className = "memo-toolbar";
-
-  const downloadBtn = document.createElement("button");
-  downloadBtn.type = "button";
-  downloadBtn.className = "memo-download-button";
-  downloadBtn.textContent = "下载本篇";
-  downloadBtn.title = "仅下载本篇 Markdown（不含 AGENTS）";
-  downloadBtn.addEventListener("click", async () => {
-    downloadBtn.disabled = true;
-    try {
-      triggerDownload(downloadName(file), await buildSkillMarkdown(file, loadRaw));
-      setStatus("");
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
-    } finally {
-      downloadBtn.disabled = false;
-    }
-  });
-
-  toolbar.append(downloadBtn);
-  return toolbar;
-}
-
-async function openFile(id) {
-  const version = ++renderVersion;
-  const file = listedFiles().find((f) => f.id === id);
-  if (!file) {
-    els.content.textContent = "没有文件。";
-    return;
-  }
-
-  activeId = id;
-  document.title = `${file.title} - ${manifest?.name || "小弟"}`;
-  markActive(id);
-  els.content.textContent = "正在加载...";
-
-  try {
-    const markdown = await loadRaw(file.path);
-    if (version !== renderVersion) return;
-    const body = document.createElement("div");
-    body.className = "memo-body";
-    const html = marked.parse(stripFrontMatter(markdown), {
-      gfm: true,
-      breaks: false,
-    });
-    body.innerHTML = DOMPurify.sanitize(html);
-    const nodes = [renderToolbar(file)];
-    const resources = renderResources(file);
-    if (resources) nodes.push(resources);
-    nodes.push(body);
-    els.content.replaceChildren(...nodes);
-    wrapTables(els.content);
-    history.replaceState(null, "", `#${encodeURIComponent(file.id)}`);
-  } catch (err) {
-    if (version !== renderVersion) return;
-    els.content.textContent = err instanceof Error ? err.message : String(err);
-  }
-}
-
-function selectFile(id) {
-  const nextHash = `#${encodeURIComponent(id)}`;
-  if (location.hash === nextHash) {
-    void openFile(id);
-  } else {
-    location.hash = nextHash;
-  }
-  closeMobileMenu();
-}
-
 function shanghaiDate() {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
 }
 
+function packPath() {
+  const fromManifest = typeof manifest?.packFile === "string" ? manifest.packFile.trim() : "";
+  return fromManifest || PACK_FILE;
+}
+
+async function renderPack() {
+  els.content.textContent = "正在加载合集...";
+  const path = packPath();
+  const markdown = await loadRaw(path);
+  const body = document.createElement("div");
+  body.className = "memo-body";
+  const html = marked.parse(markdown, { gfm: true, breaks: false });
+  body.innerHTML = DOMPurify.sanitize(html);
+  els.content.replaceChildren(body);
+  wrapTables(els.content);
+  document.title = `${manifest?.name || "小弟"} · ${path}`;
+}
+
+function clearFindMarks(root) {
+  root.querySelectorAll("mark[data-page-find-hit]").forEach((mark) => {
+    const parent = mark.parentNode;
+    if (!parent) return;
+    parent.replaceChild(document.createTextNode(mark.textContent || ""), mark);
+    parent.normalize();
+  });
+}
+
+function findInPage(query) {
+  const root = els.content;
+  if (!root) return;
+  clearFindMarks(root);
+  const q = String(query || "").trim();
+  if (!q) {
+    setStatus("");
+    return;
+  }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const needle = q.toLowerCase();
+  let hits = 0;
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = node.nodeValue || "";
+    const lower = text.toLowerCase();
+    let from = 0;
+    let idx = lower.indexOf(needle, from);
+    if (idx === -1) continue;
+    const frag = document.createDocumentFragment();
+    while (idx !== -1) {
+      if (idx > from) frag.appendChild(document.createTextNode(text.slice(from, idx)));
+      const mark = document.createElement("mark");
+      mark.dataset.pageFindHit = "1";
+      mark.textContent = text.slice(idx, idx + q.length);
+      frag.appendChild(mark);
+      hits += 1;
+      from = idx + q.length;
+      idx = lower.indexOf(needle, from);
+    }
+    if (from < text.length) frag.appendChild(document.createTextNode(text.slice(from)));
+    node.parentNode?.replaceChild(frag, node);
+  }
+  const first = root.querySelector("mark[data-page-find-hit]");
+  if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+  setStatus(hits ? `页内找到 ${hits} 处` : "页内无匹配");
+}
+
 async function packDownload() {
-  if (!manifest) return;
+  if (!els.pack) return;
   els.pack.disabled = true;
   els.pack.setAttribute("aria-busy", "true");
   try {
-    const stamp = shanghaiDate();
-    // 优先根目录英文合集 ALL_SKILLS.md（ASCII 路径，避免中文 core 路径在 GitHub raw 上别扭）
-    let markdown = "";
-    let filename = "ALL_SKILLS.md";
-    try {
-      markdown = await loadRaw("ALL_SKILLS.md");
-    } catch {
-      markdown = await buildPackMarkdown(manifest, loadRaw, stamp);
-      filename = `bro-skills-pack-${stamp}.md`;
-    }
-    triggerDownload(filename, markdown);
+    const path = packPath();
+    const markdown = await loadRaw(path);
+    triggerDownload(path.split("/").at(-1) || "ALL_SKILLS.md", markdown);
     setStatus("");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "合集下载失败");
@@ -331,7 +199,7 @@ async function historyDownload() {
   try {
     const stamp = shanghaiDate();
     const markdown = await buildHistoryMarkdown(manifest, loadRaw, stamp);
-    triggerDownload(`${manifest.name}-PRD-${stamp}.md`, markdown);
+    triggerDownload(`PRD.md`, markdown);
     setStatus("");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "PRD 下载失败");
@@ -368,15 +236,9 @@ async function boot() {
     const res = await fetch(MANIFEST_URL);
     if (!res.ok) throw new Error(`清单加载失败：${res.status}`);
     manifest = validateManifest(await res.json());
-    els.brand.textContent = manifest.name || "小弟";
+    if (els.brand) els.brand.textContent = manifest.name || "小弟";
     fillPackPrompt();
-    renderFullList();
-
-    const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
-    const first = listedFiles()[0];
-    const target = listedFiles().find((f) => f.id === hash)?.id || first?.id;
-    if (target) await openFile(target);
-    else els.content.textContent = "没有文件。";
+    await renderPack();
   } catch (err) {
     els.content.textContent = err instanceof Error ? err.message : String(err);
   }
@@ -390,7 +252,7 @@ document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
 window.addEventListener("bro:themechange", syncThemeButtons);
 syncThemeButtons();
 
-els.pack.addEventListener("click", () => {
+els.pack?.addEventListener("click", () => {
   void packDownload();
 });
 els.historyPack?.addEventListener("click", () => {
@@ -401,9 +263,17 @@ els.packCopy?.addEventListener("click", () => {
 });
 els.packPrompt?.addEventListener("focus", () => els.packPrompt.select());
 els.packPrompt?.addEventListener("click", () => els.packPrompt.select());
-window.addEventListener("hashchange", () => {
-  const id = decodeURIComponent(location.hash.replace(/^#/, ""));
-  if (id && id !== activeId) void openFile(id);
+els.findInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    findInPage(els.findInput.value);
+  }
+});
+els.findInput?.addEventListener("input", () => {
+  if (!els.findInput.value.trim()) {
+    clearFindMarks(els.content);
+    setStatus("");
+  }
 });
 
 boot();

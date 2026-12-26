@@ -146,28 +146,18 @@ def check_project(root: Path) -> None:
         for path in re.findall(r'''\bimport\s+(?:[^;]*?\bfrom\s*)?["'](\.[^"']+)["']''', source):
             require_file(path, module.parent)
 
-    # 英文合集：重建并确认清单每篇都收进 ALL_SKILLS.md
-    pack_script = root / "scripts" / "build_skills_pack.py"
-    if not pack_script.is_file():
-        raise ValueError("Missing scripts/build_skills_pack.py")
-    built = subprocess.run(
-        [sys.executable, str(pack_script)],
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
-    if built.returncode != 0:
-        raise ValueError((built.stderr or built.stdout or "ALL_SKILLS.md build failed").strip())
-    checked = subprocess.run(
-        [sys.executable, str(pack_script), "--check"],
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
-    if checked.returncode != 0:
-        raise ValueError((checked.stderr or checked.stdout or "ALL_SKILLS.md check failed").strip())
+    # 英文合集：同进程重建并核对（避免 Windows 子进程控制台编码把中文打成乱码／解码失败）
+    scripts_dir = root / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    try:
+        import build_skills_pack as pack_mod
+    except ImportError as error:
+        raise ValueError("Missing scripts/build_skills_pack.py") from error
+    if pack_mod.main_build(quiet=True) != 0:
+        raise ValueError("ALL_SKILLS.md build failed")
+    if pack_mod.main_check(quiet=True) != 0:
+        raise ValueError("ALL_SKILLS.md check failed")
     require_file("ALL_SKILLS.md")
 
 

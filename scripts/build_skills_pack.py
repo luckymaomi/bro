@@ -146,40 +146,48 @@ def write_pack(text: str) -> None:
     PACK_PATH.write_text(text, encoding="utf-8", newline="\n")
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Build or verify ALL_SKILLS.md")
-    parser.add_argument("--check", action="store_true", help="Only verify existing pack is complete and current enough.")
-    args = parser.parse_args()
+def _strip_stamp(s: str) -> str:
+    return re.sub(r"^生成日期：.*$", "生成日期：_", s, flags=re.M)
+
+
+def main_build(*, quiet: bool = False) -> int:
     manifest = load_manifest()
     fresh = build_pack_text(manifest)
-
-    if args.check:
-        if not PACK_PATH.is_file():
-            print(f"[bro] missing {PACK_NAME}; run without --check to build.", file=sys.stderr)
-            return 1
-        existing = PACK_PATH.read_text(encoding="utf-8")
-        errors = verify_pack(manifest, existing)
-        # 内容是否与现生成一致（忽略生成日期行）
-        def strip_stamp(s: str) -> str:
-            return re.sub(r"^生成日期：.*$", "生成日期：_", s, flags=re.M)
-
-        if strip_stamp(existing) != strip_stamp(fresh):
-            errors.append(f"{PACK_NAME} 与当前 manifest／技能正文不一致，请重新生成")
-        if errors:
-            for e in errors:
-                print(f"[bro] {e}", file=sys.stderr)
-            return 1
-        print(f"[bro] {PACK_NAME} OK：收录 {len(pack_ordered_files(manifest))} 篇")
-        return 0
-
     errors = verify_pack(manifest, fresh)
     if errors:
         for e in errors:
             print(f"[bro] {e}", file=sys.stderr)
         return 1
     write_pack(fresh)
-    print(f"[bro] wrote {PACK_NAME}（{len(pack_ordered_files(manifest))} 篇）")
+    if not quiet:
+        print(f"[bro] wrote {PACK_NAME} ({len(pack_ordered_files(manifest))} files)")
     return 0
+
+
+def main_check(*, quiet: bool = False) -> int:
+    manifest = load_manifest()
+    fresh = build_pack_text(manifest)
+    if not PACK_PATH.is_file():
+        print(f"[bro] missing {PACK_NAME}; run build first.", file=sys.stderr)
+        return 1
+    existing = PACK_PATH.read_text(encoding="utf-8")
+    errors = verify_pack(manifest, existing)
+    if _strip_stamp(existing) != _strip_stamp(fresh):
+        errors.append(f"{PACK_NAME} stale vs current manifest/skills")
+    if errors:
+        for e in errors:
+            print(f"[bro] {e}", file=sys.stderr)
+        return 1
+    if not quiet:
+        print(f"[bro] {PACK_NAME} OK: {len(pack_ordered_files(manifest))} files")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build or verify ALL_SKILLS.md")
+    parser.add_argument("--check", action="store_true", help="Only verify existing pack is complete and current enough.")
+    args = parser.parse_args()
+    return main_check() if args.check else main_build()
 
 
 if __name__ == "__main__":
