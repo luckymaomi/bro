@@ -1,7 +1,7 @@
 {
   "name": "小弟",
   "packPrefix": "bro",
-  "packFile": "ALL_SKILLS.md",
+  "packFile": "ALL_DOCS.md",
   "remoteSkillBase": "https://raw.githubusercontent.com/luckymaomi/bro/master/",
   "history": [
     {

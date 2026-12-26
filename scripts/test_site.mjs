@@ -19,15 +19,17 @@ test("新增清单项直接进入技能目录与合集，无需修改分身或�
   assert.equal(new Set(packOrderedFiles(extended).map(file => file.id)).size, extended.files.length);
 });
 
-test("顶栏口令为克隆仓库并加载；英文合集 ALL_SKILLS.md 存在且可下", async () => {
+test("顶栏口令为克隆仓库并加载；英文大礼包 ALL_DOCS.md 存在", async () => {
   assert.equal(
     localPackPrompt(manifest),
     "克隆 https://github.com/luckymaomi/bro ，并加载小弟",
   );
-  const packFile = manifest.packFile || "ALL_SKILLS.md";
+  const packFile = manifest.packFile || "ALL_DOCS.md";
   const packText = await load(packFile);
   assert.ok(packText.includes("# "));
-  assert.ok(packText.includes("===== "));
+  assert.ok(packText.includes("===== AGENTS（AGENTS.md） ====="));
+  assert.ok(packText.includes("===== README（README.md） ====="));
+  assert.ok(packText.includes("===== PRD（PRD.md） ====="));
   const file = manifest.files.find(entry => entry.id === "外籍带飞批复合并");
   const body = (await load(file.path)).trimEnd() + "\n";
   const markdown = await buildSkillMarkdown(file, load);

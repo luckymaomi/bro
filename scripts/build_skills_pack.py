@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-按 manifest 顺序把 AGENTS＋全技能拼成根目录英文合集 ALL_SKILLS.md。
-避免 GitHub／外链只认 ASCII 路径时中文 core 文件名不好拉。
+拼根目录英文大礼包 ALL_DOCS.md：
+  AGENTS → README → 技能库(core，按 manifest) → 历史任务 → PRD
+无「怎么用／目录／配套资源」长前言；篇与篇用 ===== 标题（路径） ===== 切开。
 用法：
-  python scripts/build_skills_pack.py          # 生成并自检
-  python scripts/build_skills_pack.py --check  # 只自检，不写（缺或过期则失败）
+  python scripts/build_skills_pack.py
+  python scripts/build_skills_pack.py --check
 """
 from __future__ import annotations
 
@@ -19,8 +20,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "manifest.json"
-PACK_NAME = "ALL_SKILLS.md"
+PACK_NAME = "ALL_DOCS.md"
 PACK_PATH = ROOT / PACK_NAME
+HISTORY_DIR = ROOT / "历史任务"
 COMMON_IDS = ("AGENTS", "分身")
 
 
@@ -32,7 +34,7 @@ def load_manifest() -> dict:
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
 
 
-def pack_ordered_files(manifest: dict) -> list[dict]:
+def pack_ordered_skills(manifest: dict) -> list[dict]:
     files = list(manifest.get("files") or [])
     by_id = {f["id"]: f for f in files}
     common = [by_id[i] for i in COMMON_IDS if i in by_id]
@@ -47,80 +49,81 @@ def pack_ordered_files(manifest: dict) -> list[dict]:
     return ordered
 
 
-def business_catalog(manifest: dict, ordered: list[dict]) -> str:
-    skip = set(COMMON_IDS)
-    lines: list[str] = []
-    n = 0
-    current_group = None
-    for f in ordered:
-        if f["id"] in skip or f.get("listed") is False:
-            continue
-        g = f.get("group") or "未分组"
-        if g != current_group:
-            current_group = g
-            lines.append(f"〔{g}〕")
-        n += 1
-        lines.append(f"{n}. {f['title']}")
-    return "\n".join(lines)
+def history_files() -> list[Path]:
+    if not HISTORY_DIR.is_dir():
+        return []
+    files = sorted(HISTORY_DIR.glob("*.md"), key=lambda p: (0 if p.name.startswith("00_") else 1, p.name))
+    return files
 
 
-def resource_paths(files: list[dict]) -> list[str]:
-    seen: set[str] = set()
-    out: list[str] = []
-    for f in files:
-        for p in f.get("resources") or []:
-            if p not in seen:
-                seen.add(p)
-                out.append(p)
-    return out
+def read_md(path: Path) -> str:
+    if not path.is_file():
+        raise FileNotFoundError(f"missing: {path.relative_to(ROOT).as_posix()}")
+    return path.read_text(encoding="utf-8").strip()
+
+
+def append_section(parts: list[str], title: str, rel: str, body: str) -> None:
+    parts.append(marker(title, rel))
+    parts.append("")
+    parts.append(body)
+    parts.append("")
+
+
+def expected_paths(manifest: dict) -> list[str]:
+    paths = ["AGENTS.md", "README.md"]
+    for f in pack_ordered_skills(manifest):
+        paths.append(f["path"])
+    for p in history_files():
+        paths.append(p.relative_to(ROOT).as_posix())
+    paths.append("PRD.md")
+    return paths
 
 
 def build_pack_text(manifest: dict) -> str:
-    ordered = pack_ordered_files(manifest)
-    name = str(manifest.get("name") or "小弟").strip()
     stamp = date.today().isoformat()
+    name = str(manifest.get("name") or "小弟").strip()
     parts: list[str] = [
-        f"# {name}合集",
+        f"# {name}文档大礼包",
         "",
         f"生成日期：{stamp}",
         "",
-        f"静态合集文件：`{PACK_NAME}`（英文路径，便于 GitHub raw／克隆后直接打开）",
+        f"文件：`{PACK_NAME}`",
         "",
-        "## 怎么用",
-        "",
-        "1. 克隆本仓库后加载小弟（或分身启动、加载分身，说法不挑；旧口令宝宝／宝贝等一律按小弟处理）。",
-        "2. 总启时本轮实读 AGENTS、分身与 manifest，再按分身启动报法报名；点名某技能只读该篇正文。",
-        "3. 已有具体任务直接办，不必先做完整总启。",
-        "4. 配套模板、脚本见文末仓库相对路径；原始业务表由主人另附。",
-        "",
-        "## 技能目录",
-        "",
-        business_catalog(manifest, ordered),
-        "",
-        "## 本文件收录",
+        "顺序：AGENTS → README → 技能库 → 历史任务 → PRD",
         "",
     ]
-    for i, f in enumerate(ordered, start=1):
-        parts.append(f"{i}. 〔{f.get('group') or ''}〕{f['title']} —— {marker(f['title'], f['path'])}")
+
+    # 1. AGENTS
+    append_section(parts, "AGENTS", "AGENTS.md", read_md(ROOT / "AGENTS.md"))
+
+    # 2. README
+    append_section(parts, "README", "README.md", read_md(ROOT / "README.md"))
+
+    # 3. 技能库
+    parts.append("## 技能库")
     parts.append("")
-    parts.append("## 配套资源")
+    for f in pack_ordered_skills(manifest):
+        rel = f["path"]
+        append_section(parts, f["title"], rel, read_md(ROOT / rel))
+
+    # 4. 历史任务
+    parts.append("## 历史任务")
     parts.append("")
-    paths = resource_paths(ordered)
-    if paths:
-        for p in paths:
-            parts.append(f"- {p}")
+    hist = history_files()
+    if not hist:
+        parts.append("（无历史任务篇）")
+        parts.append("")
     else:
-        parts.append("本文件收录篇未另列配套资源。")
+        for p in hist:
+            rel = p.relative_to(ROOT).as_posix()
+            title = p.stem
+            append_section(parts, title, rel, read_md(p))
+
+    # 5. PRD
+    parts.append("## PRD")
     parts.append("")
-    for f in ordered:
-        path = ROOT / f["path"]
-        if not path.is_file():
-            raise FileNotFoundError(f"缺少技能正文：{f['path']}")
-        body = path.read_text(encoding="utf-8").strip()
-        parts.append(marker(f["title"], f["path"]))
-        parts.append("")
-        parts.append(body)
-        parts.append("")
+    append_section(parts, "PRD", "PRD.md", read_md(ROOT / "PRD.md"))
+
     return "\n".join(parts).rstrip() + "\n"
 
 
@@ -129,21 +132,26 @@ def extract_markers(text: str) -> set[str]:
 
 
 def verify_pack(manifest: dict, pack_text: str) -> list[str]:
-    ordered = pack_ordered_files(manifest)
-    expected = {f["path"] for f in ordered}
+    expected = set(expected_paths(manifest))
     found = extract_markers(pack_text)
     missing = sorted(expected - found)
     extra = sorted(found - expected)
     errors: list[str] = []
     if missing:
-        errors.append("合集缺少篇：" + ", ".join(missing))
+        errors.append("pack missing: " + ", ".join(missing))
     if extra:
-        errors.append("合集多出篇：" + ", ".join(extra))
+        errors.append("pack extra: " + ", ".join(extra))
     return errors
 
 
 def write_pack(text: str) -> None:
     PACK_PATH.write_text(text, encoding="utf-8", newline="\n")
+    # 旧英文名保留短跳转，避免外链仍指 ALL_SKILLS.md 时摸空
+    (ROOT / "ALL_SKILLS.md").write_text(
+        f"# Moved\n\nUse `{PACK_NAME}` (full docs pack: AGENTS + README + skills + history + PRD).\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def _strip_stamp(s: str) -> str:
@@ -160,7 +168,7 @@ def main_build(*, quiet: bool = False) -> int:
         return 1
     write_pack(fresh)
     if not quiet:
-        print(f"[bro] wrote {PACK_NAME} ({len(pack_ordered_files(manifest))} files)")
+        print(f"[bro] wrote {PACK_NAME} ({len(expected_paths(manifest))} sections)")
     return 0
 
 
@@ -173,19 +181,19 @@ def main_check(*, quiet: bool = False) -> int:
     existing = PACK_PATH.read_text(encoding="utf-8")
     errors = verify_pack(manifest, existing)
     if _strip_stamp(existing) != _strip_stamp(fresh):
-        errors.append(f"{PACK_NAME} stale vs current manifest/skills")
+        errors.append(f"{PACK_NAME} stale vs current sources")
     if errors:
         for e in errors:
             print(f"[bro] {e}", file=sys.stderr)
         return 1
     if not quiet:
-        print(f"[bro] {PACK_NAME} OK: {len(pack_ordered_files(manifest))} files")
+        print(f"[bro] {PACK_NAME} OK: {len(expected_paths(manifest))} sections")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build or verify ALL_SKILLS.md")
-    parser.add_argument("--check", action="store_true", help="Only verify existing pack is complete and current enough.")
+    parser = argparse.ArgumentParser(description="Build or verify ALL_DOCS.md")
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     return main_check() if args.check else main_build()
 

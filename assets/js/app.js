@@ -1,9 +1,9 @@
-/** 首页只渲染根目录英文合集 ALL_SKILLS.md；顶栏下载合集／PRD。 */
+/** 首页只渲染 ALL_DOCS.md 大礼包；顶栏一键下载合集。 */
 import { validateManifest } from "./catalog.mjs";
-import { localPackPrompt, buildHistoryMarkdown } from "./knowledge-pack.mjs";
+import { localPackPrompt } from "./knowledge-pack.mjs";
 
 const MANIFEST_URL = new URL("../../manifest.json", import.meta.url);
-const PACK_FILE = "ALL_SKILLS.md";
+const DEFAULT_PACK = "ALL_DOCS.md";
 
 const els = {
   brand: document.querySelector("[data-brand]"),
@@ -11,7 +11,6 @@ const els = {
   status: document.querySelector("[data-status]"),
   packPrompt: document.querySelector("[data-pack-prompt]"),
   pack: document.querySelector("[data-pack-download]"),
-  historyPack: document.querySelector("[data-history-download]"),
   packCopy: document.querySelector("[data-pack-copy]"),
   findInput: document.querySelector("[data-page-find]"),
 };
@@ -105,23 +104,18 @@ function syncThemeButtons() {
   });
 }
 
-function shanghaiDate() {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
-}
-
 function packPath() {
   const fromManifest = typeof manifest?.packFile === "string" ? manifest.packFile.trim() : "";
-  return fromManifest || PACK_FILE;
+  return fromManifest || DEFAULT_PACK;
 }
 
 async function renderPack() {
-  els.content.textContent = "正在加载合集...";
+  els.content.textContent = "正在加载大礼包...";
   const path = packPath();
   const markdown = await loadRaw(path);
   const body = document.createElement("div");
   body.className = "memo-body";
-  const html = marked.parse(markdown, { gfm: true, breaks: false });
-  body.innerHTML = DOMPurify.sanitize(html);
+  body.innerHTML = DOMPurify.sanitize(marked.parse(markdown, { gfm: true, breaks: false }));
   els.content.replaceChildren(body);
   wrapTables(els.content);
   document.title = `${manifest?.name || "小弟"} · ${path}`;
@@ -181,31 +175,13 @@ async function packDownload() {
   els.pack.setAttribute("aria-busy", "true");
   try {
     const path = packPath();
-    const markdown = await loadRaw(path);
-    triggerDownload(path.split("/").at(-1) || "ALL_SKILLS.md", markdown);
+    triggerDownload(path.split("/").at(-1) || "ALL_DOCS.md", await loadRaw(path));
     setStatus("");
   } catch (error) {
-    setStatus(error instanceof Error ? error.message : "合集下载失败");
+    setStatus(error instanceof Error ? error.message : "下载失败");
   } finally {
     els.pack.disabled = false;
     els.pack.removeAttribute("aria-busy");
-  }
-}
-
-async function historyDownload() {
-  if (!manifest || !els.historyPack) return;
-  els.historyPack.disabled = true;
-  els.historyPack.setAttribute("aria-busy", "true");
-  try {
-    const stamp = shanghaiDate();
-    const markdown = await buildHistoryMarkdown(manifest, loadRaw, stamp);
-    triggerDownload(`PRD.md`, markdown);
-    setStatus("");
-  } catch (error) {
-    setStatus(error instanceof Error ? error.message : "PRD 下载失败");
-  } finally {
-    els.historyPack.disabled = false;
-    els.historyPack.removeAttribute("aria-busy");
   }
 }
 
@@ -216,9 +192,8 @@ function fillPackPrompt() {
 
 async function packCopyPrompt() {
   if (!manifest) return;
-  const text = localPackPrompt(manifest);
   try {
-    await copyText(text);
+    await copyText(localPackPrompt(manifest));
     if (els.packPrompt) {
       els.packPrompt.focus();
       els.packPrompt.select();
@@ -254,9 +229,6 @@ syncThemeButtons();
 
 els.pack?.addEventListener("click", () => {
   void packDownload();
-});
-els.historyPack?.addEventListener("click", () => {
-  void historyDownload();
 });
 els.packCopy?.addEventListener("click", () => {
   void packCopyPrompt();

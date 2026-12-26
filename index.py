@@ -155,10 +155,10 @@ def check_project(root: Path) -> None:
     except ImportError as error:
         raise ValueError("Missing scripts/build_skills_pack.py") from error
     if pack_mod.main_build(quiet=True) != 0:
-        raise ValueError("ALL_SKILLS.md build failed")
+        raise ValueError("ALL_DOCS.md build failed")
     if pack_mod.main_check(quiet=True) != 0:
-        raise ValueError("ALL_SKILLS.md check failed")
-    require_file("ALL_SKILLS.md")
+        raise ValueError("ALL_DOCS.md check failed")
+    require_file("ALL_DOCS.md")
 
 
 def main() -> int:
@@ -172,17 +172,17 @@ def main() -> int:
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"[bro] {error}", file=sys.stderr)
             return 1
-        print("[bro] Manifest, skills, resources, page/module refs and ALL_SKILLS.md verified.")
+        print("[bro] Manifest, skills, resources, page/module refs and ALL_DOCS.md verified.")
         return 0
 
     if not index_file.exists():
         print("[bro] index.html not found.", file=sys.stderr)
         return 1
 
-    # 开站前刷新英文合集，保证下载／raw 与当前技能一致
+    # 开站前刷新英文大礼包，保证下载／raw 与当前文档一致
     try:
         check_project(project_root)
-        print("[bro] Preflight OK（含 ALL_SKILLS.md）.")
+        print("[bro] Preflight OK (ALL_DOCS.md).")
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"[bro] Preflight failed: {error}", file=sys.stderr)
         return 1
