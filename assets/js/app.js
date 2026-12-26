@@ -52,6 +52,19 @@ function wrapTables(root) {
   });
 }
 
+function downloadStamp(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return (
+    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+    `_${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
+  );
+}
+
+function packDownloadName() {
+  const brand = String(manifest?.name || "小弟").trim() || "小弟";
+  return `${brand}开发文档_${downloadStamp()}.md`;
+}
+
 function triggerDownload(filename, text) {
   const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -132,7 +145,7 @@ async function packDownload() {
   els.pack.disabled = true;
   try {
     const path = packPath();
-    triggerDownload(path.split("/").at(-1) || "ALL_DOCS.md", await loadRaw(path));
+    triggerDownload(packDownloadName(), await loadRaw(path));
     setStatus("");
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "下载失败");

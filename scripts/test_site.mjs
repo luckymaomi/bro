@@ -19,7 +19,7 @@ test("新增清单项直接进入技能目录与合集，无需修改分身或�
   assert.equal(new Set(packOrderedFiles(extended).map(file => file.id)).size, extended.files.length);
 });
 
-test("英文大礼包 ALL_DOCS.md 存在且可下", async () => {
+test("英文大礼包 ALL_DOCS.md：README 起头、AGENTS/PRD 各一次、无合集抬头", async () => {
   assert.equal(
     localPackPrompt(manifest),
     "克隆 https://github.com/luckymaomi/bro ，并加载小弟",
@@ -27,11 +27,14 @@ test("英文大礼包 ALL_DOCS.md 存在且可下", async () => {
   const packFile = manifest.packFile || "ALL_DOCS.md";
   const norm = (s) => String(s).replace(/\r\n/g, "\n");
   const packText = norm(await load(packFile));
-  assert.ok(packText.startsWith("# 小弟-合集"));
-  assert.ok(!packText.includes("（AGENTS.md）"));
-  assert.ok(packText.includes("# 小弟 Agent 规约"));
+  const readme = norm(await load("README.md")).trim();
+  const agents = norm(await load("AGENTS.md")).trim();
   const prd = norm(await load("PRD.md")).trim();
-  assert.ok(prd.length > 0 && packText.includes(prd));
+  assert.ok(readme.length > 0 && packText.startsWith(readme));
+  assert.equal(packText.includes("# 小弟-合集"), false);
+  assert.equal(packText.split(agents).length - 1, 1);
+  assert.equal(packText.split(prd).length - 1, 1);
+  assert.ok(packText.indexOf(agents) < packText.indexOf(prd));
   const file = manifest.files.find(entry => entry.id === "外籍带飞批复合并");
   const body = (await load(file.path)).trimEnd() + "\n";
   const markdown = await buildSkillMarkdown(file, load);
