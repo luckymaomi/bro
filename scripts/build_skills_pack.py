@@ -56,9 +56,14 @@ def pack_ordered_skills(manifest: dict) -> list[dict]:
 def history_files() -> list[Path]:
     if not HISTORY_DIR.is_dir():
         return []
+    # 根目录 md + 子目录（如 随机相关/）内 md；00_总索引优先
+    files = list(HISTORY_DIR.glob("*.md")) + list(HISTORY_DIR.glob("*/*.md"))
     return sorted(
-        HISTORY_DIR.glob("*.md"),
-        key=lambda p: (0 if p.name.startswith("00_") else 1, p.name),
+        files,
+        key=lambda p: (
+            0 if p.name.startswith("00_") else 1,
+            p.relative_to(HISTORY_DIR).as_posix(),
+        ),
     )
 
 
