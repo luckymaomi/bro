@@ -82,7 +82,8 @@ CITIES = [
     ("虹桥", 3),
 ]
 
-CANCELS = ["否", "是"]
+CANCELS = ["是"]  # 只填「是」；空白＝不取消
+APPLIED = ["是"]  # 是否已申请：只填「是」；空白＝未勾；排班室填
 AUDITS = ["同意", "不同意"]  # 默认空白，不设「待审」
 EXEC_DESTS = ["广州", "虹桥", "浦东", "深圳"]
 
@@ -377,7 +378,7 @@ def _patch_date_dv_xml(path: Path) -> None:
 
 
 def _fill_dropdown_sheet(ws) -> None:
-    headers = ["事由", "城市", "时差_相对广州小时", "是否取消", "分部审核", "时间"]
+    headers = ["事由", "城市", "时差_相对广州小时", "是否取消", "分部审核", "时间", "是否已申请"]
     for c, h in enumerate(headers, 1):
         cell = ws.cell(1, c, h)
         cell.font = BOLD
@@ -395,12 +396,15 @@ def _fill_dropdown_sheet(ws) -> None:
         cell = ws.cell(i, 6, t)
         cell.number_format = TIME_FMT
         cell.alignment = CENTER
+    for i, v in enumerate(APPLIED, 2):
+        ws.cell(i, 7, v).alignment = CENTER
     ws.column_dimensions["A"].width = 14
     ws.column_dimensions["B"].width = 12
     ws.column_dimensions["C"].width = 16
     ws.column_dimensions["D"].width = 10
     ws.column_dimensions["E"].width = 10
     ws.column_dimensions["F"].width = 10
+    ws.column_dimensions["G"].width = 12
 
 
 def _add_defined_names(wb) -> None:
@@ -408,12 +412,14 @@ def _add_defined_names(wb) -> None:
     _set_name(wb, "码_事由", "下拉选项!$A$2:$A$31")
     _set_name(wb, "表_城市", "下拉选项!$B$2:$B$51")
     _set_name(wb, "码_城市", "下拉选项!$B$2:$B$51")
-    _set_name(wb, "表_取消", "下拉选项!$D$2:$D$3")
-    _set_name(wb, "码_取消", "下拉选项!$D$2:$D$3")
+    _set_name(wb, "表_取消", "下拉选项!$D$2:$D$2")
+    _set_name(wb, "码_取消", "下拉选项!$D$2:$D$2")
     _set_name(wb, "表_审核", "下拉选项!$E$2:$E$3")
     _set_name(wb, "码_审核", "下拉选项!$E$2:$E$3")
     _set_name(wb, "表_时间", "下拉选项!$F$2:$F$289")
     _set_name(wb, "码_时间", "下拉选项!$F$2:$F$289")
+    _set_name(wb, "表_已申请", "下拉选项!$G$2:$G$2")
+    _set_name(wb, "码_已申请", "下拉选项!$G$2:$G$2")
 
 
 def _solid(rgb8: str) -> PatternFill:
@@ -449,8 +455,8 @@ def _red_green_cf(ws, col_letter: str, threshold: int) -> None:
 
 
 def _build_apply_sheet(ws, division: str) -> None:
-    ws.merge_cells("A1:T1")
-    ws.merge_cells("A2:T12")
+    ws.merge_cells("A1:U1")
+    ws.merge_cells("A2:U12")
     title = ws["A1"]
     title.value = f"{division}随机置位申请表"
     title.font = TITLE
@@ -483,6 +489,7 @@ def _build_apply_sheet(ws, division: str) -> None:
         "填写日期",
         "分部审核",
         "是否取消",
+        "是否已申请\n(排班室填)",
     ]
     for c, h in enumerate(headers, 1):
         cell = ws.cell(13, c, h)
@@ -511,13 +518,14 @@ def _build_apply_sheet(ws, division: str) -> None:
         "R": 12,
         "S": 10,
         "T": 10,
+        "U": 14,
     }
     for col, w in widths.items():
         ws.column_dimensions[col].width = w
 
     for r in range(DATA_START, FORMULA_ROWS + 1):
         ws.cell(r, 1, _formula_a(r)).alignment = CENTER
-        for c in range(2, 21):
+        for c in range(2, 22):
             ws.cell(r, c).alignment = CENTER
             ws.cell(r, c).border = THIN
         for c in (4, 10, 12, 18):
@@ -537,6 +545,8 @@ def _build_apply_sheet(ws, division: str) -> None:
     dv_reason.sqref = "I14:I1000"
     dv_cancel = DataValidation(type="list", formula1="表_取消", allow_blank=True)
     dv_cancel.sqref = "T14:T1000"
+    dv_applied = DataValidation(type="list", formula1="表_已申请", allow_blank=True)
+    dv_applied.sqref = "U14:U1000"
     dv_audit = DataValidation(type="list", formula1="表_审核", allow_blank=True)
     dv_audit.sqref = "S14:S1000"
     dv_date = DataValidation(type="date", operator="between", allow_blank=True)
@@ -545,14 +555,14 @@ def _build_apply_sheet(ws, division: str) -> None:
     dv_date.showInputMessage = False
     dv_date.showErrorMessage = False
     dv_date.sqref = "D14:D1000 J14:J1000 L14:L1000 R14:R1000"
-    for dv in (dv_time, dv_city, dv_reason, dv_cancel, dv_audit, dv_date):
+    for dv in (dv_time, dv_city, dv_reason, dv_cancel, dv_applied, dv_audit, dv_date):
         ws.add_data_validation(dv)
 
     _red_green_cf(ws, "N", 60)
     _red_green_cf(ws, "O", 3)
     _red_green_cf(ws, "P", 16)
 
-    ws.auto_filter.ref = "A13:T14"
+    ws.auto_filter.ref = "A13:U14"
     ws.freeze_panes = "A14"
 
 
@@ -573,8 +583,7 @@ def _write_empty_sample_row(ws) -> None:
         13: time(10, 0),
         17: "请勿删除",
         18: date(2026, 3, 16),
-        # 19 分部审核：默认空白
-        20: "否",
+        # 19 分部审核／20 是否取消／21 是否已申请：默认空白
     }
     for c, v in values.items():
         cell = ws.cell(r, c, v)
@@ -582,7 +591,7 @@ def _write_empty_sample_row(ws) -> None:
             cell.number_format = DATE_FMT
         if c in (5, 11, 13):
             cell.number_format = TIME_FMT
-    for c in range(1, 21):
+    for c in range(1, 22):
         if c not in NO_GRAY_COLS:
             ws.cell(r, c).fill = GRAY
 
@@ -658,7 +667,8 @@ def _gen_sample_rows(people: list[tuple[str, str]], n: int = 987, seed: int = 20
         fly_d, fly_t = fly.date(), time(fly.hour, fly.minute - fly.minute % 5)
         prev = datetime.combine(fly_d, fly_t) - timedelta(hours=rng.choice([2, 4, 8, 20, 40, 70]))
         nxt = datetime.combine(fly_d, fly_t) + timedelta(hours=rng.choice([10, 14, 18, 30, 65, 80]))
-        cancel = "是" if rng.random() < 0.05 else "否"
+        cancel = "是" if rng.random() < 0.05 else None  # 空白＝不取消
+        applied = "是" if rng.random() < 0.35 else None  # 空白＝排班室未勾
         # 多数空白；少数同意／不同意
         audit = rng.choice([None, None, None, "同意", "不同意"])
         rows.append(
@@ -679,6 +689,7 @@ def _gen_sample_rows(people: list[tuple[str, str]], n: int = 987, seed: int = 20
                 "fill_d": fly_d - timedelta(days=1),
                 "audit": audit,
                 "cancel": cancel,
+                "applied": applied,
             }
         )
     return rows
@@ -687,7 +698,7 @@ def _gen_sample_rows(people: list[tuple[str, str]], n: int = 987, seed: int = 20
 def fill_sample_data(wb: Workbook, people: list[tuple[str, str]]) -> None:
     ws = wb["申请表"]
     # clear demo gray if any
-    for c in range(1, 21):
+    for c in range(1, 22):
         ws.cell(DATA_START, c).fill = PatternFill()
     samples = _gen_sample_rows(people)
     for i, s in enumerate(samples):
@@ -710,12 +721,13 @@ def fill_sample_data(wb: Workbook, people: list[tuple[str, str]]) -> None:
         ws.cell(r, 18, s["fill_d"]).number_format = DATE_FMT
         ws.cell(r, 19, s["audit"])
         ws.cell(r, 20, s["cancel"])
-        for c in range(1, 21):
+        ws.cell(r, 21, s["applied"])
+        for c in range(1, 22):
             if c not in NO_GRAY_COLS:
                 ws.cell(r, c).fill = GRAY
     # filter to used range
     last = DATA_START + len(samples) - 1
-    ws.auto_filter.ref = f"A13:T{min(last, FORMULA_ROWS)}"
+    ws.auto_filter.ref = f"A13:U{min(last, FORMULA_ROWS)}"
 
 
 def save_book(wb: Workbook, path: Path) -> None:
@@ -745,8 +757,8 @@ def structural_fingerprint(path: Path) -> dict:
         "sheets": wb.sheetnames,
         "names": {n: wb.defined_names[n].attr_text for n in wb.defined_names},
         "title": app["A1"].value,
-        "headers": [app.cell(13, c).value for c in range(1, 21)],
-        "opt_headers": [opt.cell(1, c).value for c in range(1, 7)],
+        "headers": [app.cell(13, c).value for c in range(1, 22)],
+        "opt_headers": [opt.cell(1, c).value for c in range(1, 8)],
         "A14": app["A14"].value,
         "N14": app["N14"].value,
         "O14": app["O14"].value,
